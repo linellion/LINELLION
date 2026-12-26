@@ -5,509 +5,540 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Linellion — Dancing Line Rarity Trivia</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Caviar Dreams"', 'CaviarDreams', 'sans-serif'],
-            mono: ['"Caviar Dreams"', 'CaviarDreams', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Questrial&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.cdnfonts.com/css/caviar-dreams" rel="stylesheet" />
   <style>
-    /* Typeface: Caviar Dreams (https://www.dafont.com/caviar-dreams.font) */
     @font-face {
       font-family: 'Caviar Dreams';
-      src: local('Caviar Dreams'), local('CaviarDreams'), local('Caviar Dreams Regular'),
-           url('https://cdn.jsdelivr.net/gh/Gregwar/Image@master/demo/fonts/CaviarDreams.ttf') format('truetype'),
-           url('https://raw.githubusercontent.com/nullgorithm/fonts/master/Caviar%20Dreams/CaviarDreams-webfont.woff') format('woff'),
-           url('https://fonts.cdnfonts.com/s/14722/CaviarDreams.woff') format('woff'),
-           url('https://db.onlinewebfonts.com/t/766323121b60678480501d526166a22f.woff2') format('woff2');
+      src: url('https://cdn.jsdelivr.net/gh/Gregwar/Image@master/demo/fonts/CaviarDreams.ttf') format('truetype');
       font-weight: 400;
       font-style: normal;
       font-display: swap;
     }
 
-    @font-face {
-      font-family: 'Caviar Dreams';
-      src: local('Caviar Dreams Bold'), local('CaviarDreams-Bold'),
-           url('https://cdn.jsdelivr.net/gh/xaronnn/XaronBanner@master/CaviarDreams_Bold.ttf') format('truetype'),
-           url('https://fonts.cdnfonts.com/s/14722/CaviarDreams_Bold.woff') format('woff');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
     :root {
-      --bg-deep: #07081c;
-      --bg-mid: #14123a;
-      --cyan: #00f0ff;
-      --gold: #ffd700;
-      --glass: rgba(16, 19, 54, 0.72);
-      --font-cd: 'Caviar Dreams', 'Questrial', 'Montserrat', sans-serif;
+      --bg-deep: #050816;
+      --bg-mid: #0b112e;
+      --accent: #00f0ff;
+      --accent-2: #ffd700;
+      --accent-glow: rgba(0, 240, 255, 0.35);
+      --gold-glow: rgba(255, 215, 0, 0.35);
+      --panel-bg: rgba(11, 17, 46, 0.78);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      font-family: var(--font-cd) !important;
-      font-synthesis-weight: none;
+    body[data-theme="emerald"] {
+      --bg-deep: #041310;
+      --bg-mid: #082921;
+      --accent: #2ef2b8;
+      --accent-2: #facc15;
+      --accent-glow: rgba(46, 242, 184, 0.35);
+      --gold-glow: rgba(250, 204, 21, 0.35);
+      --panel-bg: rgba(8, 41, 33, 0.8);
     }
 
-    html, body, input, button, select, textarea, label, h1, h2, h3, h4, h5, h6, p, span, div, a, li, ul, ol, strong, em, small, code, pre, datalist, option {
-      font-family: var(--font-cd) !important;
+    body[data-theme="sunset"] {
+      --bg-deep: #160714;
+      --bg-mid: #2c0d24;
+      --accent: #ff5fa2;
+      --accent-2: #ffb347;
+      --accent-glow: rgba(255, 95, 162, 0.35);
+      --gold-glow: rgba(255, 179, 71, 0.35);
+      --panel-bg: rgba(44, 13, 36, 0.8);
     }
 
-    input::placeholder,
-    textarea::placeholder {
-      font-family: var(--font-cd) !important;
+    body[data-theme="violet"] {
+      --bg-deep: #0a061b;
+      --bg-mid: #1a1142;
+      --accent: #a78bfa;
+      --accent-2: #38bdf8;
+      --accent-glow: rgba(167, 139, 250, 0.35);
+      --gold-glow: rgba(56, 189, 248, 0.35);
+      --panel-bg: rgba(26, 17, 66, 0.8);
     }
 
-    html, body {
+    * { box-sizing: border-box; }
+
+    body {
       margin: 0;
-      padding: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 18%, #1d1a52 0%, #0d0e2b 55%, #060717 100%);
-      color: #f4f6ff;
+      font-family: 'Caviar Dreams', 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 20% 20%, var(--bg-mid), var(--bg-deep) 65%);
       overflow-x: hidden;
     }
 
-    .zigzag-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.24;
-      background-image:
-        linear-gradient(135deg, rgba(0, 240, 255, 0.22) 1px, transparent 1px),
-        linear-gradient(225deg, rgba(255, 215, 0, 0.14) 1px, transparent 1px);
-      background-size: 72px 72px;
-      animation: driftBg 26s linear infinite;
-    }
-
-    @keyframes driftBg {
-      0% { background-position: 0 0, 0 0; }
-      100% { background-position: 144px 72px, -144px 72px; }
-    }
-
-    /* Animated floating & rotating squares in background */
+    /* Animated Floating Squares */
     .squares-bg {
       position: fixed;
       inset: 0;
+      overflow: hidden;
       pointer-events: none;
       z-index: 0;
-      overflow: hidden;
     }
 
     .bg-square {
       position: absolute;
       bottom: -80px;
-      left: var(--x, 50%);
-      width: var(--size, 28px);
-      height: var(--size, 28px);
-      border: 1.5px solid var(--color, rgba(0, 240, 255, 0.25));
-      background: var(--fill, rgba(0, 240, 255, 0.03));
-      border-radius: 4px;
+      left: var(--x);
+      width: var(--size);
+      height: var(--size);
+      border: 1.5px solid var(--color);
+      background: var(--fill);
+      border-radius: 6px;
       opacity: 0;
-      animation: floatSquare var(--dur, 18s) linear var(--delay, 0s) infinite;
+      animation: floatSquare var(--dur) linear infinite;
+      animation-delay: var(--delay);
     }
 
     @keyframes floatSquare {
-      0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 0;
-      }
-      12% {
-        opacity: var(--max-opacity, 0.65);
-      }
-      88% {
-        opacity: var(--max-opacity, 0.65);
-      }
-      100% {
-        transform: translateY(-115vh) rotate(var(--rot, 240deg));
-        opacity: 0;
-      }
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      12% { opacity: var(--max-opacity); }
+      85% { opacity: var(--max-opacity); }
+      100% { transform: translateY(-120vh) rotate(var(--rot)); opacity: 0; }
     }
 
-    .glass-card {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    .glass-panel {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: none;
+      box-shadow: none;
     }
+
+    .accent-text { color: var(--accent); }
+    .gold-text { color: var(--accent-2); }
 
     .title-glow {
-      background: linear-gradient(90deg, #00f0ff 0%, #b8fbff 48%, #ffd700 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 22px rgba(0, 240, 255, 0.32));
+      filter: drop-shadow(0 0 14px var(--accent-glow)) drop-shadow(0 0 28px rgba(0, 240, 255, 0.22));
     }
 
-    .diamond-glow {
-      filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.45)) drop-shadow(0 0 10px rgba(255, 215, 0, 0.28));
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #030712;
+      box-shadow: 0 8px 28px var(--accent-glow);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .diamond-emblem {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 18px var(--accent-glow));
     }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
-    }
-
-    .shake {
-      animation: shake 0.38s ease;
-    }
-
-    @keyframes pulseGold {
-      0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.35); }
-      50% { box-shadow: 0 0 42px rgba(255, 215, 0, 0.8); }
-    }
-
-    .linellion-glow {
-      animation: pulseGold 1.8s ease-in-out infinite;
-    }
-
-    /* Smooth, non-rotating chevron-diamond buttons & pills */
+    /* Clean diamond-framed UI buttons & badges without clip-path border clipping */
     .diamond-btn {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 2.1rem;
-      clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%);
-      border-radius: 0 !important;
-      filter: drop-shadow(0 0 2px rgba(0, 240, 255, 0.9)) drop-shadow(0 0 14px rgba(0, 240, 255, 0.45)) drop-shadow(0 0 24px rgba(255, 215, 0, 0.25));
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .diamond-btn:hover {
-      transform: translateY(-1px) scale(1.02);
-      filter: drop-shadow(0 0 2.5px #00f0ff) drop-shadow(0 0 18px rgba(0, 240, 255, 0.68)) drop-shadow(0 0 30px rgba(255, 215, 0, 0.4)) brightness(1.06);
-    }
-
-    .diamond-btn:active {
-      transform: scale(0.98);
-    }
-
-    .diamond-btn-inner {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-    }
-
-    /* Elongated diamond / chevron-ended action buttons */
-    .diamond-action-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.7rem 2.15rem;
-      clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+      border-radius: 0;
       border: none !important;
-      border-radius: 0 !important;
-      filter: drop-shadow(0 0 1.6px rgba(0, 240, 255, 0.75)) drop-shadow(0 0 12px rgba(0, 240, 255, 0.3));
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease, background 0.22s ease;
+      background: transparent !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.28));
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-
-    .diamond-action-btn.border-\[\#00f0ff\] {
-      filter: drop-shadow(0 0 2.2px #00f0ff) drop-shadow(0 0 14px rgba(0, 240, 255, 0.62)) drop-shadow(0 0 24px rgba(0, 240, 255, 0.28));
+    .diamond-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%);
+      background: rgba(255, 255, 255, 0.09);
+      z-index: -1;
+      transition: background 0.15s ease;
     }
-
-    .diamond-action-btn.border-\[\#ffd700\] {
-      filter: drop-shadow(0 0 2.2px #ffd700) drop-shadow(0 0 14px rgba(255, 215, 0, 0.62)) drop-shadow(0 0 24px rgba(255, 215, 0, 0.28));
+    .diamond-btn.btn-primary {
+      filter: drop-shadow(0 0 10px var(--accent-glow));
     }
-
-    .diamond-action-btn.border-white\/15 {
-      filter: drop-shadow(0 0 1.6px rgba(0, 240, 255, 0.55)) drop-shadow(0 0 10px rgba(0, 240, 255, 0.22));
+    .diamond-btn.btn-primary::before {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
     }
-
-    .diamond-action-btn:hover {
-      transform: translateY(-1px) scale(1.02);
-      filter: drop-shadow(0 0 2.6px #00f0ff) drop-shadow(0 0 18px rgba(0, 240, 255, 0.75)) brightness(1.08);
+    .diamond-btn > * {
+      transform: none;
     }
-
-    .diamond-action-btn:active {
-      transform: scale(0.98);
+    .diamond-btn:hover {
+      transform: translateY(-1px);
+      filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 12px var(--accent-glow));
+    }
+    .diamond-btn:hover::before,
+    .diamond-btn:focus-visible::before {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .diamond-btn.btn-primary:hover::before,
+    .diamond-btn.btn-primary:focus-visible::before {
+      background: linear-gradient(135deg, var(--accent), #38bdf8);
+    }
+    .diamond-btn.is-selected {
+      filter: drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 8px var(--accent-glow));
+    }
+    .diamond-btn.is-selected::before {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .diamond-btn:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .theme-option-btn:hover,
+    .theme-option-btn:focus-visible {
+      border-color: var(--accent) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: none !important;
+      transform: translateY(-1px);
+    }
+    .theme-option-btn {
+      clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%);
+      filter: none !important;
+    }
+    .theme-option-btn::before {
+      z-index: 0;
+    }
+    .theme-option-btn > * {
+      position: relative;
+      z-index: 1;
+    }
+    .theme-option-btn::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      clip-path: polygon(17px 0%, calc(100% - 17px) 0%, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0% 50%);
+      background: rgba(8, 12, 28, 0.78);
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.15s ease, background 0.15s ease;
+      z-index: 0;
+    }
+    .theme-option-btn:hover::after,
+    .theme-option-btn:focus-visible::after,
+    .theme-option-btn.is-selected::after {
+      opacity: 1;
+      background: rgba(8, 12, 28, 0.56);
+    }
+    .theme-option-btn.is-selected::before {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .theme-option-btn[data-theme-choice="classic"].is-selected,
+    .theme-option-btn[data-theme-choice="classic"]:hover,
+    .theme-option-btn[data-theme-choice="classic"]:focus-visible {
+      background: rgba(0, 240, 255, 0.18) !important;
+    }
+    .theme-option-btn[data-theme-choice="classic"]::before {
+      background: rgba(0, 240, 255, 0.24);
+    }
+    .theme-option-btn[data-theme-choice="classic"].is-selected::before,
+    .theme-option-btn[data-theme-choice="classic"]:hover::before,
+    .theme-option-btn[data-theme-choice="classic"]:focus-visible::before {
+      background: rgba(0, 240, 255, 0.85);
+    }
+    .theme-option-btn[data-theme-choice="emerald"].is-selected,
+    .theme-option-btn[data-theme-choice="emerald"]:hover,
+    .theme-option-btn[data-theme-choice="emerald"]:focus-visible {
+      background: rgba(46, 242, 184, 0.18) !important;
+    }
+    .theme-option-btn[data-theme-choice="emerald"]::before {
+      background: rgba(46, 242, 184, 0.24);
+    }
+    .theme-option-btn[data-theme-choice="emerald"].is-selected::before,
+    .theme-option-btn[data-theme-choice="emerald"]:hover::before,
+    .theme-option-btn[data-theme-choice="emerald"]:focus-visible::before {
+      background: rgba(46, 242, 184, 0.85);
+    }
+    .theme-option-btn[data-theme-choice="sunset"].is-selected,
+    .theme-option-btn[data-theme-choice="sunset"]:hover,
+    .theme-option-btn[data-theme-choice="sunset"]:focus-visible {
+      background: rgba(255, 95, 162, 0.18) !important;
+    }
+    .theme-option-btn[data-theme-choice="sunset"]::before {
+      background: rgba(255, 95, 162, 0.24);
+    }
+    .theme-option-btn[data-theme-choice="sunset"].is-selected::before,
+    .theme-option-btn[data-theme-choice="sunset"]:hover::before,
+    .theme-option-btn[data-theme-choice="sunset"]:focus-visible::before {
+      background: rgba(255, 95, 162, 0.85);
+    }
+    .theme-option-btn[data-theme-choice="violet"].is-selected,
+    .theme-option-btn[data-theme-choice="violet"]:hover,
+    .theme-option-btn[data-theme-choice="violet"]:focus-visible {
+      background: rgba(167, 139, 250, 0.18) !important;
+    }
+    .theme-option-btn[data-theme-choice="violet"]::before {
+      background: rgba(167, 139, 250, 0.24);
+    }
+    .theme-option-btn[data-theme-choice="violet"].is-selected::before,
+    .theme-option-btn[data-theme-choice="violet"]:hover::before,
+    .theme-option-btn[data-theme-choice="violet"]:focus-visible::before {
+      background: rgba(167, 139, 250, 0.85);
+    }
+    .diamond-btn:active {
+      transform: translateY(1px);
     }
 
     .diamond-pill {
-      padding-left: 1.5rem !important;
-      padding-right: 1.5rem !important;
-      clip-path: polygon(11px 0%, calc(100% - 11px) 0%, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0% 50%);
+      border-radius: 0;
       border: none !important;
-      border-radius: 0 !important;
-      filter: drop-shadow(0 0 2px rgba(0, 240, 255, 0.92)) drop-shadow(0 0 12px rgba(0, 240, 255, 0.42));
+      clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
     }
 
-    #timer-pill.border-rose-400\/70 {
-      filter: drop-shadow(0 0 2.2px rgba(251, 113, 133, 0.95)) drop-shadow(0 0 16px rgba(244, 63, 94, 0.58));
+    .hex-card {
+      position: relative;
+      clip-path: polygon(28px 0%, calc(100% - 28px) 0%, 100% 50%, calc(100% - 28px) 100%, 28px 100%, 0% 50%);
+      background: rgba(30, 41, 78, 0.72);
+      box-shadow: none;
     }
 
-    #reveal-tier-badge {
-      filter: drop-shadow(0 0 2.2px currentColor) drop-shadow(0 0 14px currentColor);
+    .hex-row {
+      clip-path: polygon(24px 0%, calc(100% - 24px) 0%, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0% 50%);
+      background: rgba(30, 41, 78, 0.68);
+      box-shadow: none;
     }
 
-    .diamond-panel {
-      clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%);
-      border: none !important;
-      border-radius: 0 !important;
-      background: rgba(16, 19, 54, 0.82);
-      filter: drop-shadow(0 0 1.8px rgba(0, 240, 255, 0.65)) drop-shadow(0 0 14px rgba(0, 240, 255, 0.24)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.35));
-    }
-
-    .diamond-card {
-      clip-path: polygon(26px 0%, calc(100% - 26px) 0%, 100% 50%, calc(100% - 26px) 100%, 26px 100%, 0% 50%);
-      border: none !important;
-      border-radius: 0 !important;
-      filter: drop-shadow(0 0 2.2px rgba(0, 240, 255, 0.72)) drop-shadow(0 0 20px rgba(0, 240, 255, 0.26)) drop-shadow(0 20px 45px rgba(0, 0, 0, 0.45));
+    .rarity-chip {
+      clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0% 50%);
     }
 
     .diamond-input {
-      clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%);
-      border: none !important;
-      border-radius: 0 !important;
-      padding-left: 2rem !important;
-      padding-right: 2rem !important;
-      filter: drop-shadow(0 0 2.2px rgba(0, 240, 255, 0.9)) drop-shadow(0 0 14px rgba(0, 240, 255, 0.38));
+      border-radius: 8px;
+      background: rgba(5, 8, 22, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
     }
-
     .diamond-input:focus {
-      filter: drop-shadow(0 0 2.8px #00f0ff) drop-shadow(0 0 22px rgba(0, 240, 255, 0.65));
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
     }
 
+    .screen { display: none; }
+    .screen.active { display: flex; }
+
+    /* Confetti animation for rare/celebratory reveals */
     .confetti-piece {
       position: fixed;
       top: -12px;
       width: 10px;
-      height: 16px;
+      height: 14px;
+      border-radius: 2px;
       z-index: 60;
       pointer-events: none;
-      border-radius: 2px;
-      animation: fallConfetti var(--dur, 2.4s) linear forwards;
+      animation: confettiFall linear forwards;
     }
 
-    @keyframes fallConfetti {
-      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
       100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
   </style>
 </head>
-<body class="relative flex flex-col min-h-screen">
-  <div class="zigzag-bg"></div>
-  <div id="squares-bg" class="squares-bg" aria-hidden="true"></div>
+<body class="antialiased selection:bg-[#00f0ff] selection:text-slate-950">
+  <!-- Background floating squares -->
+  <div id="squares-bg" class="squares-bg"></div>
 
-  <!-- Top Header -->
-  <header class="relative z-20 w-full max-w-5xl mx-auto px-5 py-4 flex items-center justify-end">
-    <div id="header-score-pill" class="hidden glass-card diamond-pill px-6 py-1.5 text-sm tracking-widest uppercase">
-      <span class="text-indigo-200/75 mr-2">Score</span>
-      <span id="header-score-val" class="text-[#ffd700] font-bold">0</span>
-    </div>
-  </header>
+  <!-- Main Container -->
+  <div class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6">
 
-  <!-- Main Content -->
-  <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 pb-12 flex flex-col justify-center">
     <!-- START SCREEN -->
-    <section id="screen-start" class="flex flex-col items-center text-center -mt-8 sm:-mt-12">
-      <!-- Transparent Double-Diamond Logo -->
-      <svg class="w-24 h-24 sm:w-28 sm:h-28 mb-4 diamond-glow" viewBox="0 0 120 120" fill="none" aria-label="Linellion Logo">
-        <polygon points="60,8 112,60 60,112 8,60" stroke="#00f0ff" stroke-width="5" fill="rgba(0, 240, 255, 0.04)" />
-        <polygon points="60,34 86,60 60,86 34,60" stroke="#ffd700" stroke-width="4.5" fill="rgba(255, 215, 0, 0.14)" />
-      </svg>
-
-      <h1 class="text-5xl sm:text-7xl font-bold tracking-[0.22em] title-glow select-none">
+    <section id="screen-start" class="screen active flex-col items-center w-full max-w-xl glass-panel p-7 sm:p-10 text-center">
+      <!-- Diamond emblem & title -->
+      <div class="diamond-emblem mb-4" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="w-full h-full">
+          <!-- Outer cyan diamond -->
+          <polygon points="60,12 108,60 60,108 12,60" fill="rgba(0,240,255,0.12)" stroke="var(--accent)" stroke-width="4.5" stroke-linejoin="miter" />
+          <!-- Inner gold diamond -->
+          <polygon points="60,36 84,60 60,84 36,60" fill="rgba(255,215,0,0.14)" stroke="var(--accent-2)" stroke-width="4.5" stroke-linejoin="miter" />
+        </svg>
+      </div>
+      <h1 class="title-glow text-4xl sm:text-6xl font-normal tracking-[0.28em] mb-2 bg-gradient-to-r from-[var(--accent)] via-[#d4f7d4] to-[var(--accent-2)] bg-clip-text text-transparent pl-[0.28em]">
         LINELLION
       </h1>
-      <p class="mt-3 text-xs sm:text-sm text-indigo-200/75 tracking-wide">
+      <p class="text-xs sm:text-sm text-slate-300/80 tracking-wide mb-7">
         Inspired by Krillion. Not affiliated with Cheetah Games.
       </p>
 
-      <button
-        id="play-btn"
-        type="button"
-        class="group mt-10 mb-4 px-12 h-16 sm:h-20 diamond-btn bg-gradient-to-r from-[#00f0ff] via-sky-200 to-[#ffd700] text-[#0b0c2a] font-bold text-base sm:text-lg tracking-[0.22em] shadow-[0_0_32px_rgba(0,240,255,0.45)] hover:shadow-[0_0_48px_rgba(255,215,0,0.65)]"
-      >
-        <span class="diamond-btn-inner">
-          PLAY
-          <svg class="w-4 h-4 ml-2 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-        </span>
-      </button>
-
-      <!-- Game Mode Selector -->
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
-        <button id="mode-round-btn" type="button" class="diamond-action-btn glass-card text-xs tracking-[0.16em] uppercase border border-[#00f0ff] text-[#00f0ff] font-bold transition">
-          Round-Based (7)
+      <!-- Mode selector -->
+      <div class="flex items-center gap-3 w-full max-w-xs mb-6">
+        <button id="mode-round-btn" type="button" class="diamond-btn flex-1 py-2.5 px-3 text-xs font-bold uppercase tracking-wider transition bg-white/15 text-white">
+          7 Rounds
         </button>
-        <button id="mode-all-btn" type="button" class="diamond-action-btn glass-card text-xs tracking-[0.16em] uppercase border border-white/15 text-indigo-200/75 hover:text-white transition">
-          All Questions
+        <button id="mode-all-btn" type="button" class="diamond-btn flex-1 py-2.5 px-3 text-xs font-bold uppercase tracking-wider transition text-slate-300 hover:text-white">
+          All Prompts
         </button>
       </div>
 
-      <!-- Credits & Settings underneath PLAY -->
-      <div class="flex items-center justify-center gap-3 mt-4">
-        <button id="open-credits-btn" type="button" class="diamond-action-btn glass-card text-xs tracking-[0.18em] uppercase text-indigo-100/85 hover:text-white border border-white/15 transition">
-          Credits
+      <button id="play-btn" type="button" class="btn-primary diamond-btn w-full max-w-xs py-4 text-sm font-extrabold uppercase tracking-[0.22em] mb-5">
+        PLAY
+      </button>
+
+      <!-- Secondary Actions (Theme replaces Settings) -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+        <button id="open-theme-btn" type="button" class="diamond-btn px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 transition">
+          Theme
         </button>
-        <button id="open-settings-btn" type="button" class="diamond-action-btn glass-card text-xs tracking-[0.18em] uppercase text-indigo-100/85 hover:text-white border border-white/15 transition">
-          Settings
+        <button id="open-credits-btn" type="button" class="diamond-btn px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 transition">
+          Credits
         </button>
       </div>
     </section>
 
-    <!-- GAME SCREEN -->
-    <section id="screen-game" class="hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="glass-card diamond-pill px-5 py-1.5 text-xs tracking-[0.18em] uppercase text-[#00f0ff] font-bold">
-            Prompt <span id="round-num">1</span> / <span id="round-total">7</span>
+    <!-- GAME / INPUT SCREEN -->
+    <section id="screen-game" class="screen flex-col w-full max-w-2xl glass-panel p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2">
+          <button id="game-menu-btn" type="button" class="diamond-btn px-4 py-2 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 transition">
+            ← Main Menu
+          </button>
+          <button id="skip-prompt-btn" type="button" class="diamond-btn px-4 py-2 text-xs font-bold uppercase tracking-wider bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-200 transition">
+            Skip →
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-wider">
+          <span class="text-slate-300">Round <span id="round-counter" class="text-white">1/7</span></span>
+          <span class="gold-text">Score <span id="score-counter">0</span></span>
+          <span id="timer-badge" class="diamond-pill px-3.5 py-1 bg-white/10 border border-white/15 accent-text">20s</span>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <h2 id="prompt-text" class="text-2xl sm:text-3xl font-bold leading-snug">Loading prompt...</h2>
+      </div>
+
+      <form id="answer-form" class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="answer-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Type your answer..."
+          class="diamond-input flex-1 px-4 py-3.5 focus:outline-none text-white placeholder-slate-400 text-base"
+        />
+        <button type="submit" class="btn-primary diamond-btn px-8 py-3.5 text-xs font-extrabold uppercase tracking-[0.2em]">
+          SUBMIT
+        </button>
+      </form>
+      <p id="feedback-msg" class="text-xs text-rose-300 mt-3 min-h-[1rem]"></p>
+    </section>
+
+    <!-- REVEAL SCREEN -->
+    <section id="screen-reveal" class="screen flex-col w-full max-w-4xl glass-panel p-5 sm:p-8 text-center">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <button id="back-menu-btn" type="button" class="diamond-btn px-4 py-2 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 transition">
+          ← Main Menu
+        </button>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-300">
+          Total <span id="reveal-total" class="accent-text">0</span>
+        </div>
+      </div>
+
+      <h2 id="reveal-question" class="text-2xl sm:text-4xl font-bold leading-snug mb-6">Question</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mb-7">
+        <div class="hex-card px-7 py-5 flex flex-col items-center justify-center min-h-[118px]">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-300/80 mb-1.5">Your Answer</div>
+          <div id="reveal-answer" class="text-xl sm:text-2xl font-bold text-white break-words max-w-full">—</div>
+        </div>
+
+        <div class="hex-card px-7 py-5 flex flex-col items-center justify-center min-h-[118px]">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-300/80 mb-2">Rarity Tier</div>
+          <span id="reveal-badge" class="rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-slate-400/25 text-slate-100">
+            Common
           </span>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <div id="timer-pill" class="glass-card diamond-pill px-5 py-1.5 text-xs tracking-[0.18em] uppercase font-bold text-[#00f0ff] border border-[#00f0ff]/40">
-            <span id="timer-val">20</span>s
-          </div>
+        <div class="hex-card px-7 py-5 flex flex-col items-center justify-center min-h-[118px]">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-300/80 mb-1.5">Points Earned</div>
+          <div id="reveal-points" class="text-2xl sm:text-3xl font-bold gold-text">+0</div>
         </div>
       </div>
 
-      <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-        <div id="round-progress-bar" class="h-full bg-gradient-to-r from-[#00f0ff] to-[#ffd700] transition-all duration-500" style="width: 14%"></div>
-      </div>
-
-      <div class="py-4 sm:py-6 space-y-6">
-        <div>
-          <h2 id="prompt-title" class="text-2xl sm:text-3xl font-bold leading-snug text-white"></h2>
-        </div>
-
-        <!-- Input Phase -->
-        <div id="input-phase" class="space-y-4">
-          <form id="answer-form" class="flex flex-col sm:flex-row gap-3">
-            <input
-              id="answer-input"
-              type="text"
-              autocomplete="off"
-              placeholder="Type your answer..."
-              class="diamond-input flex-1 bg-[#090b24]/95 focus:outline-none py-4 text-base text-white placeholder:text-indigo-200/45 transition"
-            />
-            <button
-              type="submit"
-              class="diamond-action-btn px-10 py-4 bg-gradient-to-r from-[#00f0ff] to-sky-300 text-[#090b24] font-bold tracking-[0.16em] uppercase hover:brightness-110 transition"
-            >
-              Submit
-            </button>
-          </form>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div id="input-feedback" class="text-rose-300 min-h-[1.25rem]"></div>
-            <button id="game-menu-btn" type="button" class="diamond-action-btn glass-card text-xs uppercase tracking-widest text-indigo-200/80 hover:text-white border border-white/15 transition">
-              ← Main Menu
-            </button>
-          </div>
-
-          <div id="attempts-wrap" class="hidden pt-2 border-t border-white/10">
-            <div class="text-[11px] uppercase tracking-widest text-indigo-200/60 mb-2">Rejected Attempts</div>
-            <div id="attempts-list" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
-
-        <!-- Reveal Phase -->
-        <div id="reveal-phase" class="hidden space-y-6">
-          <div id="linellion-banner" class="hidden linellion-glow diamond-panel p-4 bg-gradient-to-r from-[#ffd700]/25 via-amber-300/20 to-[#00f0ff]/20 border border-[#ffd700] text-center">
-            <div class="text-xs uppercase tracking-[0.3em] text-[#ffd700] font-bold">Hidden Gem Unlocked</div>
-            <div class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white mt-0.5">One in Linellion!</div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="diamond-panel bg-white/5 px-6 py-3 text-center flex flex-col justify-center min-h-[68px]">
-              <div id="reveal-your-label" class="text-[11px] uppercase tracking-widest text-indigo-200/65">Your Answer</div>
-              <div id="reveal-answer-name" class="text-lg sm:text-xl font-bold text-white mt-0.5 truncate">—</div>
-            </div>
-            <div class="diamond-panel bg-white/5 px-6 py-3 text-center flex flex-col items-center justify-center min-h-[68px]">
-              <div class="text-[11px] uppercase tracking-widest text-indigo-200/65">Rarity Tier</div>
-              <div id="reveal-tier-badge" class="inline-block mt-1 px-5 py-1 diamond-pill text-xs font-bold border">—</div>
-            </div>
-            <div class="diamond-panel bg-white/5 px-6 py-3 text-center flex flex-col justify-center min-h-[68px]">
-              <div class="text-[11px] uppercase tracking-widest text-indigo-200/65">Points Earned</div>
-              <div id="reveal-points" class="text-lg sm:text-xl font-bold text-[#ffd700] mt-0.5">+0</div>
-            </div>
-          </div>
-
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs uppercase tracking-[0.2em] text-indigo-200/75">Answer Distribution</h3>
-            </div>
-            <div id="distribution-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-          </div>
-
-          <div class="flex items-center justify-between pt-2">
-            <button id="back-menu-btn" type="button" class="diamond-action-btn glass-card text-xs uppercase tracking-widest text-indigo-200/70 hover:text-white border border-white/15 transition">
-              ← Main Menu
-            </button>
-            <button id="next-round-btn" type="button" class="diamond-action-btn px-8 py-3.5 bg-gradient-to-r from-[#ffd700] to-amber-300 text-[#090b24] font-bold tracking-[0.16em] uppercase hover:brightness-110 transition">
-              Next Round →
-            </button>
-          </div>
-        </div>
-      </div>
+      <button id="next-round-btn" type="button" class="btn-primary diamond-btn w-full sm:w-auto sm:px-11 py-3.5 text-xs font-extrabold uppercase tracking-[0.22em] mx-auto">
+        Next Round →
+      </button>
     </section>
 
     <!-- END SCREEN -->
-    <section id="screen-end" class="hidden space-y-6">
-      <div class="py-4 sm:py-6 text-center space-y-6">
-        <div class="text-xs uppercase tracking-[0.28em] text-[#00f0ff]">Run Complete</div>
-        <h2 class="text-4xl sm:text-5xl font-bold title-glow">Final Results</h2>
+    <section id="screen-end" class="screen flex-col items-center w-full max-w-4xl glass-panel p-5 sm:p-8 text-center">
+      <h2 class="text-4xl sm:text-5xl font-bold tracking-wide mb-6 bg-gradient-to-r from-[#00f0ff] via-[#b8f7e4] to-[#e6f18a] bg-clip-text text-transparent">
+        Final Results
+      </h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="diamond-panel bg-white/5 border border-white/10 p-5">
-            <div class="text-xs uppercase tracking-widest text-indigo-200/65">Total Score</div>
-            <div id="end-score" class="text-3xl font-bold text-[#ffd700] mt-1">0</div>
-          </div>
-          <div class="diamond-panel bg-white/5 border border-white/10 p-5">
-            <div class="text-xs uppercase tracking-widest text-indigo-200/65">One in Linellions</div>
-            <div id="end-linellions" class="text-3xl font-bold text-[#00f0ff] mt-1">0</div>
-          </div>
-          <div class="diamond-panel bg-white/5 border border-white/10 p-5">
-            <div class="text-xs uppercase tracking-widest text-indigo-200/65">Avg. Rarity</div>
-            <div id="end-avg-rarity" class="text-3xl font-bold text-white mt-1">0%</div>
-          </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full mb-6">
+        <div class="hex-card px-6 py-4 flex flex-col items-center justify-center">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-300/80 mb-1">Total Score</div>
+          <div id="end-score" class="text-3xl sm:text-4xl font-extrabold gold-text">0</div>
         </div>
-
-        <div id="end-history" class="text-left space-y-2 max-h-72 overflow-y-auto"></div>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button id="play-again-btn" type="button" class="diamond-action-btn px-9 py-3.5 bg-gradient-to-r from-[#00f0ff] to-[#ffd700] text-[#090b24] font-bold tracking-[0.18em] uppercase hover:scale-105 transition">
-            Play Again
-          </button>
-          <button id="end-menu-btn" type="button" class="diamond-action-btn glass-card text-xs uppercase tracking-[0.18em] text-indigo-100 hover:text-white border border-white/15 transition">
-            Main Menu
-          </button>
+        <div class="hex-card px-6 py-4 flex flex-col items-center justify-center">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-300/80 mb-1">One in Linellions</div>
+          <div id="end-linellion-count" class="text-3xl sm:text-4xl font-extrabold accent-text">0</div>
         </div>
+        <div class="hex-card px-6 py-4 flex flex-col items-center justify-center">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-300/80 mb-1">Avg. Rarity</div>
+          <div id="end-avg-rarity" class="text-3xl sm:text-4xl font-extrabold text-white">0%</div>
+        </div>
+      </div>
+
+      <div id="end-breakdown" class="flex flex-col gap-3 w-full mb-7 text-left"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+        <button id="play-again-btn" type="button" class="btn-primary diamond-btn px-9 py-3.5 text-xs font-extrabold uppercase tracking-[0.2em]">
+          Play Again
+        </button>
+        <button id="end-menu-btn" type="button" class="diamond-btn px-7 py-3.5 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 transition">
+          Main Menu
+        </button>
       </div>
     </section>
-  </main>
+  </div>
 
-  <!-- Credits Modal -->
-  <div id="credits-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="max-w-md w-full p-7 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold tracking-[0.18em] uppercase text-[#00f0ff]">Credits</h3>
-        <button id="close-credits-btn" type="button" class="w-10 h-8 diamond-btn bg-white/10 border border-white/20 text-indigo-200/80 hover:text-white leading-none"><span class="diamond-btn-inner">&times;</span></button>
+  <!-- THEME MODAL -->
+  <div id="theme-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel p-6 w-full max-w-md">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold tracking-wider">Choose Theme</h3>
+        <button id="close-theme-btn" type="button" class="text-slate-300 hover:text-white text-xl leading-none px-2">×</button>
       </div>
-      <p class="text-sm text-indigo-100/85 leading-relaxed">
-        <strong>Linellion</strong> is a fan-made Dancing Line rarity trivia game inspired by <em>Krillion</em>.
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-theme-choice="classic" class="theme-option-btn diamond-btn px-6 py-4 text-left transition">
+          <div class="flex gap-1.5 mb-2">
+            <span class="w-4 h-4 rounded-full bg-[#00f0ff]"></span>
+            <span class="w-4 h-4 rounded-full bg-[#ffd700]"></span>
+          </div>
+          <div class="font-bold text-sm">Classic</div>
+        </button>
+        <button type="button" data-theme-choice="emerald" class="theme-option-btn diamond-btn px-6 py-4 text-left transition">
+          <div class="flex gap-1.5 mb-2">
+            <span class="w-4 h-4 rounded-full bg-[#2ef2b8]"></span>
+            <span class="w-4 h-4 rounded-full bg-[#facc15]"></span>
+          </div>
+          <div class="font-bold text-sm">The Plains</div>
+        </button>
+        <button type="button" data-theme-choice="sunset" class="theme-option-btn diamond-btn px-6 py-4 text-left transition">
+          <div class="flex gap-1.5 mb-2">
+            <span class="w-4 h-4 rounded-full bg-[#ff5fa2]"></span>
+            <span class="w-4 h-4 rounded-full bg-[#ffb347]"></span>
+          </div>
+          <div class="font-bold text-sm">The Alley</div>
+        </button>
+        <button type="button" data-theme-choice="violet" class="theme-option-btn diamond-btn px-6 py-4 text-left transition">
+          <div class="flex gap-1.5 mb-2">
+            <span class="w-4 h-4 rounded-full bg-[#a78bfa]"></span>
+            <span class="w-4 h-4 rounded-full bg-[#38bdf8]"></span>
+          </div>
+          <div class="font-bold text-sm">The Video Game</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDITS MODAL -->
+  <div id="credits-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel p-6 w-full max-w-md text-center">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold tracking-wider">Credits</h3>
+        <button id="close-credits-btn" type="button" class="text-slate-300 hover:text-white text-xl leading-none px-2">×</button>
+      </div>
+      <p class="text-sm text-slate-200 mb-3">
+        Linellion is a fan-made Dancing Line rarity trivia game inspired by Krillion.
       </p>
-      <ul class="text-xs text-indigo-200/75 space-y-1.5">
+      <ul class="text-xs text-slate-300 space-y-1.5 text-left inline-block">
         <li>• Concept &amp; UI Direction: Kli</li>
         <li>• Typography: Caviar Dreams</li>
         <li>• Audio: Synthesized Web Audio API</li>
@@ -516,970 +547,574 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="max-w-md w-full p-7 space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold tracking-[0.18em] uppercase text-[#ffd700]">Settings</h3>
-        <button id="close-settings-btn" type="button" class="w-10 h-8 diamond-btn bg-white/10 border border-white/20 text-indigo-200/80 hover:text-white leading-none"><span class="diamond-btn-inner">&times;</span></button>
-      </div>
-      <div class="flex items-center justify-between diamond-panel bg-white/5 border border-white/10 p-5">
-        <div>
-          <div class="text-sm font-bold text-white">Sound Effects</div>
-          <div class="text-xs text-indigo-200/65">Synth chimes &amp; celebration fanfare</div>
-        </div>
-        <button id="sound-toggle-btn" type="button" class="diamond-action-btn px-5 py-2 text-xs font-bold uppercase tracking-widest bg-[#00f0ff] text-[#090b24] transition">
-          On
-        </button>
-      </div>
-      <div class="flex items-center justify-between diamond-panel bg-white/5 border border-white/10 p-5">
-        <div>
-          <div class="text-sm font-bold text-white">Font Status</div>
-          <div class="text-xs text-indigo-200/65">Caviar Dreams active check</div>
-        </div>
-        <span id="font-status-badge" class="text-xs font-bold uppercase tracking-widest text-[#00f0ff]">Checking…</span>
-      </div>
-    </div>
-  </div>
-
   <script>
+    const $ = id => document.getElementById(id);
+
     /* =====================================================================
-       1. AUDIO ENGINE (Web Audio API with localStorage persistence)
+       1. THEME PREFERENCE (localStorage persistence)
        ===================================================================== */
-    const SOUND_KEY = 'linellion_sound_enabled';
-    let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
+    const THEME_KEY = 'linellion_theme';
+    let currentTheme = localStorage.getItem(THEME_KEY) || 'classic';
+
+    function applyTheme(theme) {
+      currentTheme = theme || 'classic';
+      if (currentTheme === 'classic') {
+        document.body.removeAttribute('data-theme');
+      } else {
+        document.body.setAttribute('data-theme', currentTheme);
+      }
+      localStorage.setItem(THEME_KEY, currentTheme);
+      document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        const active = btn.getAttribute('data-theme-choice') === currentTheme;
+        btn.classList.toggle('is-selected', active);
+        btn.classList.toggle('border-[#00f0ff]', active);
+        btn.classList.toggle('bg-white/15', active);
+        btn.classList.toggle('bg-white/5', !active);
+      });
+    }
+
+    /* =====================================================================
+       2. SOUND EFFECTS (Web Audio API)
+       ===================================================================== */
     let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new Ctx();
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      } catch {
-        return null;
-      }
-    }
-
-    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08, delay = 0) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    }
-
     const SFX = {
-      click: () => playTone(620, 0.08, 'triangle', 0.06),
-      error: () => {
-        playTone(220, 0.16, 'sawtooth', 0.06, 0);
-        playTone(170, 0.2, 'sawtooth', 0.06, 0.1);
+      play(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch {}
       },
-      reveal: () => {
-        playTone(440, 0.12, 'sine', 0.07, 0);
-        playTone(554.37, 0.16, 'sine', 0.07, 0.09);
+      click() { this.play(520, 0.05, 'triangle', 0.05); },
+      correct() { this.play(660, 0.12); setTimeout(() => this.play(880, 0.18), 90); },
+      linellion() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.play(f, 0.22, 'triangle', 0.08), i * 85));
       },
-      linellion: () => {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
-          playTone(n, 0.28, 'triangle', 0.09, i * 0.08);
-        });
-      }
+      miss() { this.play(220, 0.18, 'sawtooth', 0.04); }
     };
 
     /* =====================================================================
-       2. QUESTION BANK & ANSWER KEYS
-       Drop your custom prompts into PROMPTS using:
-         - tag, prompt, subtitle
-         - linellionKeys: array of exact "One in Linellion!" answer names
-         - answers: [{ name, pct, aliases, isLinellion }]
+       3. PROMPTS DATABASE
        ===================================================================== */
-    const ROUND_SIZE = 7;
-    const ROUND_SECONDS = 20;
-
     const PROMPTS = [
       {
-        tag: "Levels",
-        prompt: "Name any available level.",
-        subtitle: "Official levels currently available in Dancing Line",
-        linellionKeys: ["The Alley"],
-        answers: [
-          { name: "The Spring", pct: 3.0, aliases: ["spring"] },
-          { name: "The Spring Lullaby", pct: 2.2, aliases: ["spring lullaby"] },
-          { name: "The Piano", pct: 5.5, aliases: ["piano"] },
-          { name: "The Time", pct: 2.8, aliases: ["time"] },
-          { name: "The Ocean", pct: 3.6, aliases: ["ocean"] },
-          { name: "The Ugly Duckling", pct: 1.9, aliases: ["ugly duckling"] },
-          { name: "The Savanna", pct: 2.7, aliases: ["savanna", "savannah"] },
-          { name: "The Halloween Puzzle", pct: 1.6, aliases: ["halloween puzzle"] },
-          { name: "The Winter", pct: 5.0, aliases: ["winter"] },
-          { name: "Dream of Sky", pct: 3.4, aliases: ["dream of sky"] },
-          { name: "The Journey", pct: 1.8, aliases: ["journey"] },
-          { name: "The Hip Hop Evolution", pct: 1.7, aliases: ["hip hop evolution"] },
-          { name: "The Valentines", pct: 1.5, aliases: ["valentines", "valentine"] },
-          { name: "The West", pct: 2.1, aliases: ["west"] },
-          { name: "The Alley", pct: 0.3, aliases: ["alley"], isLinellion: true },
-          { name: "The Exodus", pct: 1.4, aliases: ["exodus"] },
-          { name: "The Halloween", pct: 3.2, aliases: ["halloween"] },
-          { name: "The Space", pct: 2.4, aliases: ["space"] },
-          { name: "The Easter", pct: 1.6, aliases: ["easter"] },
-          { name: "The End - Theo5970", pct: 1.2, aliases: ["the end", "end", "theo5970"] },
-          { name: "The Loong", pct: 1.5, aliases: ["loong"] },
-          { name: "The Earth", pct: 3.3, aliases: ["earth"] },
-          { name: "The Desert", pct: 3.7, aliases: ["desert"] },
-          { name: "The Plains", pct: 2.6, aliases: ["plains"] },
-          { name: "The Maze", pct: 3.5, aliases: ["maze"] },
-          { name: "The Storm", pct: 4.4, aliases: ["storm"] },
-          { name: "The Mountains", pct: 2.3, aliases: ["mountains"] },
-          { name: "The War", pct: 1.7, aliases: ["war"] },
-          { name: "The Taurus", pct: 1.3, aliases: ["taurus"] },
-          { name: "The Video Game", pct: 1.9, aliases: ["video game"] },
-          { name: "The Football", pct: 1.8, aliases: ["football"] },
-          { name: "The Christmas Party", pct: 1.7, aliases: ["christmas party"] },
-          { name: "The Basketball", pct: 1.4, aliases: ["basketball"] },
-          { name: "The Autumn", pct: 2.9, aliases: ["autumn"] },
-          { name: "The Mystery", pct: 1.2, aliases: ["mystery"] },
-          { name: "The Wizard of Oz", pct: 1.6, aliases: ["wizard of oz"] },
-          { name: "The Amusement Park", pct: 1.8, aliases: ["amusement park"] },
-          { name: "The Crystal", pct: 2.5, aliases: ["crystal"] },
-          { name: "The Christmas Eve", pct: 2.0, aliases: ["christmas eve"] },
-          { name: "The Third Anniversary", pct: 1.1, aliases: ["third anniversary", "3rd anniversary"] },
-          { name: "The Sailor's Tale", pct: 1.5, aliases: ["sailors tale", "sailor's tale"] },
-          { name: "All About Us", pct: 1.7, aliases: ["all about us"] },
-          { name: "The Romance", pct: 1.4, aliases: ["romance"] },
-          { name: "The Indian Journey", pct: 1.3, aliases: ["indian journey"] },
-          { name: "The Samurai", pct: 1.9, aliases: ["samurai"] },
-          { name: "The Chaos", pct: 3.1, aliases: ["chaos"] },
-          { name: "The Spring Festival", pct: 1.6, aliases: ["spring festival"] },
-          { name: "The Legend of Assassin", pct: 2.2, aliases: ["legend of assassin", "assassin"] },
-          { name: "The Cathedral", pct: 4.1, aliases: ["cathedral"] },
-          { name: "The Chinese Garden", pct: 2.0, aliases: ["chinese garden"] },
-          { name: "The Racing", pct: 1.8, aliases: ["racing"] },
-          { name: "The Storm (Blues Remix)", pct: 1.1, aliases: ["storm blues remix", "blues remix"] },
-          { name: "The Beach (Dance Remix)", pct: 1.2, aliases: ["beach dance remix", "dance remix"] },
-          { name: "Dream of Sky (Chamber Remix)", pct: 1.0, aliases: ["chamber remix"] },
-          { name: "The Earth (Color Remix)", pct: 1.3, aliases: ["color remix"] },
-          { name: "The Winter (House Remix)", pct: 1.4, aliases: ["house remix"] },
-          { name: "The Plains (Reggae Remix)", pct: 1.1, aliases: ["reggae remix"] },
-          { name: "The Cathedral (Rock Remix)", pct: 1.5, aliases: ["rock remix"] }
-        ]
+        tag: 'LANDMARKS',
+        prompt: 'Name a level based on a real life landmark you can visit.',
+        subtitle: 'Pick a rarer level for more points.',
+        linellionKeys: ['The Spring Lullaby'],
+        answers: ['The Winter', 'The Desert', 'The Storm', 'The Autumn', 'The Plains', 'The Cathedral', 'The Earth', 'The Crystal', 'The Mountains', 'The Chinese Garden', 'The Beach (Dance Remix)', 'The Plains (Reggae Remix)', 'The Savannah', 'The West', 'The Spring', 'The Ocean', 'The Spring Lullaby', 'The Alley', 'The Amusement Park', 'The Indian Journey', 'The Samurai']
       },
       {
-        tag: "Line Mechanics",
-        prompt: "Name a level where the line does NOT change color.",
-        subtitle: "Static-color line stages",
-        linellionKeys: ["The Spring Lullaby"],
-        answers: [
-          { name: "The Spring", pct: 4.2 },
-          { name: "The Spring Lullaby", pct: 0.4, isLinellion: true },
-          { name: "The Piano", pct: 6.5 },
-          { name: "The Time", pct: 3.4 },
-          { name: "The Ocean", pct: 4.0 },
-          { name: "The Savanna", pct: 3.5 },
-          { name: "The Winter", pct: 6.0 },
-          { name: "Dream of Sky", pct: 4.4 },
-          { name: "The Hip Hop Evolution", pct: 2.1 },
-          { name: "The Valentines", pct: 1.8 },
-          { name: "The Exodus", pct: 1.7 },
-          { name: "The Halloween", pct: 4.1 },
-          { name: "The Easter", pct: 1.9 },
-          { name: "The End - Theo5970", pct: 1.5, aliases: ["the end", "end"] },
-          { name: "The Loong", pct: 1.8 },
-          { name: "The Earth", pct: 4.3 },
-          { name: "The Plains", pct: 3.3 },
-          { name: "The Maze", pct: 4.6 },
-          { name: "The Storm", pct: 5.2 },
-          { name: "The Taurus", pct: 1.6 },
-          { name: "The Video Game", pct: 2.3 },
-          { name: "The Football", pct: 2.1 },
-          { name: "The Christmas Party", pct: 2.0 },
-          { name: "The Autumn", pct: 3.8 },
-          { name: "The Wizard of Oz", pct: 1.9 },
-          { name: "The Amusement Park", pct: 2.2 },
-          { name: "The Indian Journey", pct: 1.6 },
-          { name: "The Samurai", pct: 2.4 },
-          { name: "The Chaos", pct: 3.9 },
-          { name: "The Spring Festival", pct: 2.0 },
-          { name: "The Legend of Assassin", pct: 2.7 },
-          { name: "The Cathedral", pct: 5.0 },
-          { name: "The Racing", pct: 2.2 },
-          { name: "The Storm (Blues Remix)", pct: 1.4 },
-          { name: "Dream of Sky (Chamber Remix)", pct: 1.3 },
-          { name: "The Earth (Color Remix)", pct: 1.6 },
-          { name: "The Winter (House Remix)", pct: 1.7 },
-          { name: "The Plains (Reggae Remix)", pct: 1.4 }
-        ]
+        tag: 'LINE SKINS',
+        prompt: 'Name any Line skin.',
+        subtitle: 'Standard, seasonal, or event skins all count.',
+        linellionKeys: ['Bomb Skeleton'],
+        answers: ['Normal', 'Headphones', 'Light', 'Chinese Brush', 'Arrow', 'Stalagmite', 'Mountains', 'Snowball', 'Paper', 'Chaos', 'Snake', 'Flying Nimbus', 'Zeus', 'Balloon', 'Jelly', 'Slither', 'Witch', 'Cheetah Teddy', 'Robot', 'Fireball', 'Dominoes', 'Module', 'Clown', 'Magic Cloak', 'Bomb Skeleton']
       },
       {
-        tag: "Cube Transitions",
-        prompt: "Name any level where the line divides into a cube and falls/ascends during gameplay.",
-        subtitle: "Cube split & elevation shifts",
-        linellionKeys: ["The Beach (Dance Remix)"],
-        answers: [
-          { name: "The Piano", pct: 5.8 },
-          { name: "The Ocean", pct: 3.9 },
-          { name: "The Ugly Duckling", pct: 2.1 },
-          { name: "The Savanna", pct: 3.0 },
-          { name: "The Halloween Puzzle", pct: 1.8 },
-          { name: "The Valentines", pct: 1.7 },
-          { name: "The Halloween", pct: 3.6 },
-          { name: "The Space", pct: 2.6 },
-          { name: "The Easter", pct: 1.8 },
-          { name: "The End - Theo5970", pct: 1.4, aliases: ["the end", "end"] },
-          { name: "The Loong", pct: 1.7 },
-          { name: "The Desert", pct: 4.1 },
-          { name: "The Maze", pct: 4.0 },
-          { name: "The Storm", pct: 4.8 },
-          { name: "The Mountains", pct: 2.5 },
-          { name: "The War", pct: 1.9 },
-          { name: "The Taurus", pct: 1.5 },
-          { name: "The Football", pct: 2.0 },
-          { name: "The Christmas Party", pct: 1.9 },
-          { name: "The Basketball", pct: 1.6 },
-          { name: "The Mystery", pct: 1.4 },
-          { name: "The Wizard of Oz", pct: 1.8 },
-          { name: "The Amusement Park", pct: 2.0 },
-          { name: "The Crystal", pct: 2.8 },
-          { name: "The Christmas Eve", pct: 2.2 },
-          { name: "The Third Anniversary", pct: 1.3 },
-          { name: "The Sailor's Tale", pct: 1.7 },
-          { name: "All About Us", pct: 1.9 },
-          { name: "The Romance", pct: 1.6 },
-          { name: "The Indian Journey", pct: 1.5 },
-          { name: "The Samurai", pct: 2.1 },
-          { name: "The Chaos", pct: 3.4 },
-          { name: "The Spring Festival", pct: 1.8 },
-          { name: "The Legend of Assassin", pct: 2.4 },
-          { name: "The Cathedral", pct: 4.4 },
-          { name: "The Chinese Garden", pct: 2.2 },
-          { name: "The Racing", pct: 2.0 },
-          { name: "The Storm (Blues Remix)", pct: 1.3 },
-          { name: "The Beach (Dance Remix)", pct: 0.4, isLinellion: true },
-          { name: "The Earth (Color Remix)", pct: 1.5 },
-          { name: "The Plains (Reggae Remix)", pct: 1.3 },
-          { name: "The Cathedral (Rock Remix)", pct: 1.7 }
-        ]
+        tag: 'CODENAMES',
+        prompt: "Name any level's codename that does not match the actual name.",
+        subtitle: 'Internal file/code names only.',
+        linellionKeys: ['Heaven_color'],
+        answers: ['Heaven_color', 'Heaven', 'Tutorial', 'Park', 'PianoRemix', 'EpicCathedral', 'China', 'EarthDay', 'HalloweenRemix', 'Comegetit', 'Fantasy', 'LoveStory', 'Pirates', 'Africa', 'SpringAwake', 'Seasons']
       },
       {
-        tag: "History · 2016",
-        prompt: "Name a level released in 2016.",
-        subtitle: "Launch-era Dancing Line stages",
-        linellionKeys: ["The Beginning"],
-        answers: [
-          { name: "The Winter", pct: 28.0 },
-          { name: "The Desert", pct: 22.0 },
-          { name: "The Storm", pct: 24.0 },
-          { name: "The Chaos", pct: 16.0 },
-          { name: "The Beginning", pct: 0.4, isLinellion: true }
-        ]
+        tag: 'EXCLUSIVES',
+        prompt: 'Name any device/platform exclusive level or feature.',
+        subtitle: 'iOS, Android, Arcade, or regional exclusives.',
+        linellionKeys: ['The Secrets of the Night Clan'],
+        answers: ['The Mystery', 'The Secrets of the Night Clan', 'Missions', 'No Stamina', 'Search Levels', 'Multiplayer', 'Worldwide Ranking']
       },
       {
-        tag: "History · 2017",
-        prompt: "Name a level released in 2017.",
-        subtitle: "Second-year Dancing Line releases",
-        linellionKeys: ["The Maze"],
-        answers: [
-          { name: "The Piano", pct: 14.0 },
-          { name: "The Autumn", pct: 8.5 },
-          { name: "The Plains", pct: 7.2 },
-          { name: "The Cathedral", pct: 11.0 },
-          { name: "The Earth", pct: 9.0 },
-          { name: "The Crystal", pct: 7.5 },
-          { name: "The Winter (House Remix)", pct: 3.1 },
-          { name: "The Mountains", pct: 6.4 },
-          { name: "The Chinese Garden", pct: 5.5 },
-          { name: "The Beach (Dance Remix)", pct: 3.4 },
-          { name: "The Plains (Reggae Remix)", pct: 2.8 },
-          { name: "The Sailor's Tale", pct: 4.2 },
-          { name: "All About Us", pct: 4.8 },
-          { name: "The Halloween", pct: 8.2 },
-          { name: "The Time", pct: 6.8 },
-          { name: "The Maze", pct: 0.5, isLinellion: true },
-          { name: "The Christmas Eve", pct: 5.0 }
-        ]
+        tag: 'MEDALS',
+        prompt: 'Name any required level to earn the Piano Medal.',
+        subtitle: 'One of the four required levels.',
+        linellionKeys: ['The End'],
+        answers: ['The Piano', 'The Ugly Duckling', 'Dream of Sky', 'The End']
       },
       {
-        tag: "History · 2018",
-        prompt: "Name a level released in 2018.",
-        subtitle: "2018 levels & collaborations",
-        linellionKeys: ["The Alone - Alan Walker"],
-        answers: [
-          { name: "The Savannah", pct: 8.5, aliases: ["savanna"] },
-          { name: "The Valentines", pct: 5.4 },
-          { name: "The West", pct: 6.1 },
-          { name: "Faded - Alan Walker", pct: 16.0, aliases: ["faded", "faded alan walker"] },
-          { name: "The Spring", pct: 9.0 },
-          { name: "The Storm (Blues Remix)", pct: 3.2 },
-          { name: "Dream of Sky", pct: 9.5 },
-          { name: "The Hip Hop Evolution", pct: 4.8 },
-          { name: "The Football", pct: 5.2 },
-          { name: "Faded - Original", pct: 4.5, aliases: ["faded original"] },
-          { name: "The Ugly Duckling", pct: 5.8 },
-          { name: "The Legend of Assassin", pct: 6.7, aliases: ["the legend of asassin", "assassin"] },
-          { name: "The Despacito", pct: 7.4, aliases: ["despacito"] },
-          { name: "The Halloween Puzzle", pct: 4.3 },
-          { name: "The Alone - Alan Walker", pct: 0.4, aliases: ["alone", "alone alan walker"], isLinellion: true },
-          { name: "The Racing", pct: 5.1 },
-          { name: "The Christmas Party", pct: 4.9 },
-          { name: "The Earth (Color Remix)", pct: 3.6 }
-        ]
+        tag: 'FAN-MADE',
+        prompt: "Name any fan-made level built within the game's official code.",
+        subtitle: 'Community levels built inside Dancing Line.',
+        linellionKeys: ['The Lost Duckling'],
+        answers: ['The Ranch (Country Remix)', 'The Adventure', 'The Forgotten Haven', 'The Abyss', 'The Piano (Symphonic Remix)', 'The Late Autumn', 'The Lost Duckling', 'The Space']
       },
       {
-        tag: "History · 2019",
-        prompt: "Name a level released in 2019.",
-        subtitle: "2019 Dancing Line updates",
-        linellionKeys: ["The Indian Journey"],
-        answers: [
-          { name: "The End - Theo5970", pct: 7.0, aliases: ["the end", "end"] },
-          { name: "The Spring Festival", pct: 7.8 },
-          { name: "The Ocean", pct: 12.0 },
-          { name: "The Spring Lullaby", pct: 8.5 },
-          { name: "The Alley", pct: 6.2 },
-          { name: "Colorful Dream of Sky", pct: 7.4 },
-          { name: "The Cathedral (Rock Remix)", pct: 5.5 },
-          { name: "The Easter", pct: 6.8 },
-          { name: "The Taurus", pct: 5.9 },
-          { name: "The Exodus", pct: 6.1 },
-          { name: "The Basketball", pct: 6.4 },
-          { name: "The War", pct: 7.2 },
-          { name: "The Amusement Park", pct: 7.9 },
-          { name: "The Indian Journey", pct: 0.5, isLinellion: true },
-          { name: "The Romance", pct: 5.8 }
-        ]
+        tag: 'DEVELOPERS',
+        prompt: 'Name anyone currently working at BoomBitGames, the former designers of Dancing Line.',
+        subtitle: 'First and last name.',
+        linellionKeys: ['Marta Olejarz'],
+        answers: ['Marcin Olejarz', 'Marta Olejarz', 'Hannibal Soares', 'Marek Pertkiewicz']
       },
       {
-        tag: "History · 2020",
-        prompt: "Name a level released in 2020.",
-        subtitle: "2020 releases & modes",
-        linellionKeys: ["Faded - Easy Mode"],
-        answers: [
-          { name: "The Third Anniversary", pct: 24.0 },
-          { name: "The Video Game", pct: 34.0 },
-          { name: "The Samurai", pct: 31.0 },
-          { name: "Faded - Easy Mode", pct: 0.5, aliases: ["faded easy mode"], isLinellion: true }
-        ]
+        tag: 'CHEETAH GAMES',
+        prompt: 'Name any CheetahGames game besides Dancing Line.',
+        subtitle: 'Any other title published by CheetahGames.',
+        linellionKeys: ['BADLANDS'],
+        answers: ['Rolling Sky', 'BOMBARIKA', 'Dancing Ball', 'Arrow.io', 'Rolling Sky 2', 'TapTapFish', 'TapTapDash', 'Piano Tiles', 'Piano Tiles 2', 'PocketWorld 3D', 'BADLANDS', 'Trade Town', 'Cooking Adventure', 'Skidstorm', 'RollerCraft']
       },
       {
-        tag: "History · 2023",
-        prompt: "Name a level released in 2023.",
-        subtitle: "2023 revival release",
-        linellionKeys: [],
-        answers: [
-          { name: "The Journey", pct: 95.0, aliases: ["journey"] }
-        ]
+        tag: 'EDITIONS',
+        prompt: 'Name any edition of Dancing Line, whether fan-made or official.',
+        subtitle: 'Include "Dancing Line" in the title.',
+        linellionKeys: ['Dancing Line Haru Port'],
+        answers: ['Dancing Line Community Edition', 'Dancing Line+', 'Dancing Line Haru Port', 'Dancing Line Port Legacy', 'Dancing Line taptap.cn', 'Dancing Line Steam Edition', 'Dancing Line We-Chat Edition']
       },
       {
-        tag: "History · 2024",
-        prompt: "Name a level released in 2024.",
-        subtitle: "2024 Dancing Line stages",
-        linellionKeys: ["The Space"],
-        answers: [
-          { name: "The Wizard of Oz", pct: 34.0, aliases: ["wizard of oz"] },
-          { name: "The Space", pct: 0.5, aliases: ["space"], isLinellion: true },
-          { name: "The Loong", pct: 38.0, aliases: ["loong"] },
-          { name: "Dream of Sky (Chamber Remix)", pct: 22.0, aliases: ["chamber remix"] }
-        ]
+        tag: 'CHINA',
+        prompt: 'Name any level based on China.',
+        subtitle: 'Five valid levels exist.',
+        linellionKeys: ['The Secrets of The Night Clan'],
+        answers: ['The Chinese Garden', 'Zen Garden', 'The Spring Festival', 'The Loong', 'The Secrets of The Night Clan']
       },
       {
-        tag: "History · 2026",
-        prompt: "Name a level released in 2026.",
-        subtitle: "2026 release",
-        linellionKeys: [],
-        answers: [
-          { name: "The Mystery", pct: 95.0, aliases: ["mystery"] }
-        ]
+        tag: '2016 LEVELS',
+        prompt: 'Name any Dancing Line level released in 2016.',
+        subtitle: 'Launch era levels.',
+        linellionKeys: ['The Chaos'],
+        answers: ['The Winter', 'The Piano', 'The Desert', 'The Storm', 'The Autumn', 'The Chaos']
       },
       {
-        tag: "Mechanics",
-        prompt: "Name a level with U-Turns.",
-        subtitle: "Stages featuring 180-degree reversals",
-        linellionKeys: ["All About Us"],
-        answers: [
-          { name: "All About Us", pct: 0.5, isLinellion: true },
-          { name: "The Maze", pct: 34.0 },
-          { name: "The End", pct: 28.0, aliases: ["the end - theo5970"] },
-          { name: "The Wizard of Oz", pct: 24.0 }
-        ]
+        tag: '2017 LEVELS',
+        prompt: 'Name any Dancing Line level released in 2017.',
+        subtitle: 'Second year releases.',
+        linellionKeys: ['The Earth'],
+        answers: ['The Cathedral', 'The Earth', 'The Crystal', 'The Mountains', 'The Chinese Garden', 'The Racing', 'The Legend of Forest']
       },
       {
-        tag: "Notes Challenge",
-        prompt: "Name a Notes Challenge reward.",
-        subtitle: "Rewards earned from Notes Challenges",
-        linellionKeys: ["Infinite cubes 10 minutes"],
-        answers: [
-          { name: "20 Minutes free play", pct: 8.5 },
-          { name: "30 Minutes free play", pct: 7.5 },
-          { name: "40 minutes free play", pct: 6.5 },
-          { name: "750 gems", pct: 11.0 },
-          { name: "1550 gems", pct: 9.0 },
-          { name: "3150 gems", pct: 7.0 },
-          { name: "30 hearts", pct: 10.5 },
-          { name: "40 hearts", pct: 8.8 },
-          { name: "50 hearts", pct: 7.2 },
-          { name: "50 cubes", pct: 9.4 },
-          { name: "60 cubes", pct: 7.8 },
-          { name: "70 cubes", pct: 6.2 },
-          { name: "Infinite cubes 10 minutes", pct: 0.3, isLinellion: true }
-        ]
+        tag: '2018 LEVELS',
+        prompt: 'Name any Dancing Line level released in 2018.',
+        subtitle: 'Third year releases.',
+        linellionKeys: ['The Western'],
+        answers: ['The Faded', 'The West', 'The Western', 'The Samurai', 'The Halloween', 'The Christmas', 'The Spirit']
       },
       {
-        tag: "Settings",
-        prompt: "Name a setting.",
-        subtitle: "Options inside the Dancing Line settings menu",
-        linellionKeys: ["My medals"],
-        answers: [
-          { name: "Quality", pct: 22.0 },
-          { name: "Language", pct: 18.0 },
-          { name: "My medals", pct: 0.5, isLinellion: true },
-          { name: "Gift exchange", pct: 11.0 },
-          { name: "Delete data", pct: 10.5 },
-          { name: "Restore", pct: 12.0 },
-          { name: "Synchronization", pct: 9.5 },
-          { name: "About", pct: 14.0 }
-        ]
+        tag: '2019 LEVELS',
+        prompt: 'Name any Dancing Line level released in 2019.',
+        subtitle: 'Classic era finales.',
+        linellionKeys: ['The Time'],
+        answers: ['The Spring Festival', 'The Time', 'The Golden Age', 'The Illusion', 'The Dream of Sky', 'The End']
       },
       {
-        tag: "Unavailable Levels",
-        prompt: "Name an unavailable level.",
-        subtitle: "Beta, delisted, or unreleased stages",
-        linellionKeys: ["The Morning"],
-        answers: [
-          { name: "The Morning", pct: 0.4, isLinellion: true },
-          { name: "The First", pct: 11.0 },
-          { name: "The West Beta", pct: 7.5 },
-          { name: "The Storm Remix Beta", pct: 6.8 },
-          { name: "Come & Get It - Selena Gomez", pct: 9.5, aliases: ["come and get it", "selena gomez"] },
-          { name: "Faded Alan Walker", pct: 15.0, aliases: ["faded - alan walker"] },
-          { name: "Faded Original", pct: 12.0, aliases: ["faded - original"] },
-          { name: "Alone", pct: 14.0, aliases: ["the alone - alan walker"] },
-          { name: "Despacito", pct: 13.0, aliases: ["the despacito"] },
-          { name: "Faded Easy Mode", pct: 8.5, aliases: ["faded - easy mode"] },
-          { name: "Dream of Sky_color", pct: 5.5, aliases: ["colorful dream of sky"] },
-          { name: "The Zen Garden", pct: 9.0 }
-        ]
+        tag: 'REMIXES',
+        prompt: 'Name any Remix level in Dancing Line.',
+        subtitle: 'Official remix variants.',
+        linellionKeys: ['The Beach (Dance Remix)'],
+        answers: ['The Piano (Remix)', 'The Beach (Dance Remix)', 'The Plains (Reggae Remix)', 'The Faded (Remix)', 'The Piano (Symphonic Remix)']
       },
       {
-        tag: "Soundtracks",
-        prompt: "Name a level whose track consists of a musical artist.",
-        subtitle: "Artist-featured tracks in Dancing Line",
-        linellionKeys: ["Come & Get It - Selena Gomez"],
-        answers: [
-          { name: "The Faded - Alan Walker", pct: 34.0, aliases: ["faded alan walker", "faded"] },
-          { name: "The Faded Original", pct: 18.0, aliases: ["faded original"] },
-          { name: "The Alone - Alan Walker", pct: 25.0, aliases: ["alone"] },
-          { name: "The Despacito", pct: 20.0, aliases: ["despacito"] },
-          { name: "Come & Get It - Selena Gomez", pct: 0.5, aliases: ["come and get it", "selena gomez"], isLinellion: true }
-        ]
+        tag: 'RED LINES',
+        prompt: 'Name a level whose line is primarily red.',
+        subtitle: 'Crimson or scarlet trails.',
+        linellionKeys: ['The Exodus'],
+        answers: ['The Chaos', 'The Exodus', 'The Samurai', 'The Halloween', 'The West']
       },
       {
-        tag: "Creators",
-        prompt: "Name any level designer.",
-        subtitle: "Studios and community/official designers",
-        linellionKeys: ["V5DL"],
-        answers: [
-          { name: "BoomBitGames", pct: 22.0, aliases: ["boombit"] },
-          { name: "CheetahMobile", pct: 32.0, aliases: ["cheetah mobile", "cheetah games"] },
-          { name: "V5DL", pct: 0.4, isLinellion: true },
-          { name: "Will-DL", pct: 12.0, aliases: ["will dl"] },
-          { name: "FengYan", pct: 14.0 },
-          { name: "MaxIceFlame", pct: 10.0 },
-          { name: "Maek", pct: 9.5 }
-        ]
+        tag: 'BLUE LINES',
+        prompt: 'Name a level whose line is primarily blue.',
+        subtitle: 'Ocean, sky, or ice palettes.',
+        linellionKeys: ['The Deep Blue'],
+        answers: ['The Winter', 'The Storm', 'The Ocean', 'The Deep Blue', 'The Crystal']
       },
       {
-        tag: "Community",
-        prompt: "Name any social media the official Dancing Line team is on.",
-        subtitle: "Official platforms & channels",
-        linellionKeys: ["Weibo"],
-        answers: [
-          { name: "TikTok", pct: 28.0 },
-          { name: "YouTube", pct: 34.0 },
-          { name: "BiliBili", pct: 17.0, aliases: ["bilibili"] },
-          { name: "Discord", pct: 19.0 },
-          { name: "Weibo", pct: 0.5, isLinellion: true }
-        ]
+        tag: 'SETTINGS',
+        prompt: 'Name any natural or fantasy setting featured in a level.',
+        subtitle: 'Biomes and realms.',
+        linellionKeys: ['The Forgotten Haven'],
+        answers: ['Forest', 'Desert', 'Ocean', 'Mountains', 'Sky', 'Volcano', 'Forgotten Haven']
       },
       {
-        tag: "Creators & Video",
-        prompt: "Name any YouTuber who has done Dancing Line content.",
-        subtitle: "Creators who covered Dancing Line",
-        linellionKeys: ["IShowSpeed"],
-        answers: [
-          { name: "Benztar", pct: 12.0 },
-          { name: "Eggroll", pct: 10.5 },
-          { name: "FunnySausageTV", pct: 9.0 },
-          { name: "Tuan Nguyen", pct: 8.5 },
-          { name: "Shavibe", pct: 7.5 },
-          { name: "TechNewVideo", pct: 6.8 },
-          { name: "IShowSpeed", pct: 0.5, aliases: ["ishowspeed", "speed"], isLinellion: true },
-          { name: "PewDiePie", pct: 16.0 },
-          { name: "Royal Mike", pct: 7.0 },
-          { name: "Real Nath", pct: 6.5 },
-          { name: "Phuong Nguyen", pct: 8.0 }
-        ]
+        tag: 'SEASONS',
+        prompt: 'Name a level themed around a season.',
+        subtitle: 'Spring, summer, autumn, or winter.',
+        linellionKeys: ['The Late Autumn'],
+        answers: ['The Winter', 'The Autumn', 'The Spring', 'The Spring Festival', 'The Late Autumn']
       },
       {
-        tag: "Line Colors · Blue",
-        prompt: "Name a level whose line is primarily blue.",
-        subtitle: "Blue-line stages",
-        linellionKeys: ["The End - Theo5970"],
-        answers: [
-          { name: "Faded - Easy Mode", pct: 4.5, aliases: ["faded easy mode"] },
-          { name: "The Time", pct: 7.2 },
-          { name: "The Journey", pct: 5.1 },
-          { name: "The Winter", pct: 12.0 },
-          { name: "The Ocean", pct: 9.5 },
-          { name: "The Halloween Puzzle", pct: 4.8 },
-          { name: "The Alone - Alan Walker", pct: 6.4, aliases: ["alone"] },
-          { name: "The End - Theo5970", pct: 0.4, aliases: ["the end", "end"], isLinellion: true },
-          { name: "The Easter", pct: 5.3 },
-          { name: "The Earth (Color Remix)", pct: 4.2 },
-          { name: "The Faded - Alan Walker", pct: 10.5, aliases: ["faded"] },
-          { name: "The Romance", pct: 4.6 },
-          { name: "The War", pct: 5.5 },
-          { name: "The Cathedral", pct: 11.0 },
-          { name: "The Sailor's Tale", pct: 4.9 },
-          { name: "The Space", pct: 6.0 }
-        ]
+        tag: 'HOLIDAYS',
+        prompt: 'Name a holiday-themed level.',
+        subtitle: 'Festive releases.',
+        linellionKeys: ['The Spring Festival'],
+        answers: ['The Halloween', 'The Christmas', 'The Spring Festival', 'April Fools']
       },
       {
-        tag: "Line Colors · Black",
-        prompt: "Name a level whose line is primarily black.",
-        subtitle: "Black-line stage",
-        linellionKeys: [],
-        answers: [
-          { name: "The Loong", pct: 95.0, aliases: ["loong"] }
-        ]
+        tag: 'ANIMALS',
+        prompt: 'Name a level featuring an animal in its title or theme.',
+        subtitle: 'Creatures of the line.',
+        linellionKeys: ['The Ugly Duckling'],
+        answers: ['The Ugly Duckling', 'The Loong', 'The Lost Duckling', 'The Phoenix']
       },
       {
-        tag: "Line Colors · Red",
-        prompt: "Name a level whose line is primarily red.",
-        subtitle: "Red-line stages",
-        linellionKeys: ["The Chaos"],
-        answers: [
-          { name: "The Hip Hop Evolution", pct: 5.2 },
-          { name: "The Savannah", pct: 7.5, aliases: ["savanna"] },
-          { name: "Dream of Sky", pct: 11.5 },
-          { name: "Dream of Sky (Chamber Remix)", pct: 3.1 },
-          { name: "Colorful Dream of Sky", pct: 5.8 },
-          { name: "The Valentines", pct: 5.0 },
-          { name: "The Exodus", pct: 4.7 },
-          { name: "The Desert", pct: 9.2 },
-          { name: "The Alley", pct: 4.9 },
-          { name: "The Maze", pct: 8.8 },
-          { name: "The Christmas Eve", pct: 6.1 },
-          { name: "The Christmas Party", pct: 5.6 },
-          { name: "The Winter (House Remix)", pct: 4.2 },
-          { name: "The Cathedral (Rock Remix)", pct: 4.5 },
-          { name: "The Chaos", pct: 0.4, aliases: ["chaos"], isLinellion: true },
-          { name: "The Legend of Assassin", pct: 7.1, aliases: ["assassin"] },
-          { name: "The Spring Festival", pct: 5.4 }
-        ]
+        tag: 'MYTHOLOGY',
+        prompt: 'Name a level inspired by mythology or folklore.',
+        subtitle: 'Legends and deities.',
+        linellionKeys: ['The Odyssey'],
+        answers: ['The Odyssey', 'The Legend of Forest', 'The Samurai', 'The Spirit', 'The Loong']
       },
       {
-        tag: "Line Colors · White",
-        prompt: "Name a level whose line is primarily white.",
-        subtitle: "White-line stages",
-        linellionKeys: ["The Storm (Blues Remix)"],
-        answers: [
-          { name: "The Storm (Blues Remix)", pct: 0.5, aliases: ["blues remix"], isLinellion: true },
-          { name: "The Halloween", pct: 28.0 },
-          { name: "The Storm", pct: 42.0 },
-          { name: "The Samurai", pct: 25.0 }
-        ]
+        tag: 'MUSIC COLLABS',
+        prompt: 'Name a level associated with a famous song or artist.',
+        subtitle: 'Licensed tracks.',
+        linellionKeys: ['Alone'],
+        answers: ['The Faded', 'Alone', 'Faded (Remix)', 'Unity']
+      },
+      {
+        tag: 'MINI LEVELS',
+        prompt: 'Name any bonus, mini, or special stage.',
+        subtitle: 'Short or side stages.',
+        linellionKeys: ['The Racing'],
+        answers: ['The Racing', 'The Tutorial', 'The Spirit', 'The Illusion']
+      },
+      {
+        tag: 'DIFFICULTY',
+        prompt: 'Name a level widely considered 6-star or extreme difficulty.',
+        subtitle: 'High-difficulty stages.',
+        linellionKeys: ['The Chaos'],
+        answers: ['The Chaos', 'The Legend of Forest', 'The Samurai', 'The Cathedral', 'The Time']
+      },
+      {
+        tag: 'EASTER EGGS',
+        prompt: 'Name a hidden route, secret, or bonus crown mechanic.',
+        subtitle: 'Secrets inside stages.',
+        linellionKeys: ['Secret Path'],
+        answers: ['Secret Path', 'Bonus Crowns', 'Hidden Diamonds', 'Alternate Route']
+      },
+      {
+        tag: 'CROWNS',
+        prompt: 'Name any collectible item found along a level path.',
+        subtitle: 'Pickups and rewards.',
+        linellionKeys: ['Secret Diamonds'],
+        answers: ['Crowns', 'Diamonds', 'Secret Diamonds', 'Medals']
+      },
+      {
+        tag: 'UI & MENUS',
+        prompt: 'Name any screen or menu inside the Dancing Line interface.',
+        subtitle: 'Navigation views.',
+        linellionKeys: ['Level Select'],
+        answers: ['Main Menu', 'Level Select', 'Settings', 'Achievements', 'Store']
+      },
+      {
+        tag: 'SOUNDTRACK',
+        prompt: 'Name any musical instrument prominent in Dancing Line.',
+        subtitle: 'Signature sounds.',
+        linellionKeys: ['Harpsichord'],
+        answers: ['Piano', 'Violin', 'Guitar', 'Drums', 'Harpsichord', 'Flute']
+      },
+      {
+        tag: 'CHAPTERS',
+        prompt: 'Name any chapter or era grouping in Dancing Line.',
+        subtitle: 'Story or collection groups.',
+        linellionKeys: ['Bonus Chapter'],
+        answers: ['Chapter 1', 'Chapter 2', 'Bonus Chapter', 'Remix Chapter']
+      },
+      {
+        tag: 'COMMUNITY',
+        prompt: 'Name any term used by the Dancing Line community.',
+        subtitle: 'Fan vocabulary.',
+        linellionKeys: ['Block Design'],
+        answers: ['Block Design', 'Cube', 'Waypoints', 'Port', 'Speedrun']
+      },
+      {
+        tag: 'GAMEPLAY',
+        prompt: 'Name any core mechanic of Dancing Line.',
+        subtitle: 'How the game plays.',
+        linellionKeys: ['90-Degree Turns'],
+        answers: ['Tap to Turn', '90-Degree Turns', 'Rhythm Sync', 'Obstacles']
+      },
+      {
+        tag: 'PUBLISHERS',
+        prompt: 'Name any company or studio linked to Dancing Line.',
+        subtitle: 'Developers and publishers.',
+        linellionKeys: ['BoomBit Games'],
+        answers: ['Cheetah Mobile', 'Cheetah Games', 'BoomBit Games']
       }
     ];
 
     /* =====================================================================
-       3. MATCHING, SCORING & LINNELLION CHECK
+       4. GAME STATE & LOGIC
        ===================================================================== */
-    function normalizeText(str) {
-      return (str || '')
-        .toLowerCase()
-        .replace(/^the\s+/i, '')
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function levenshtein(a, b) {
-      const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-      for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-        }
-      }
-      return dp[a.length][b.length];
-    }
-
-    function findMatch(promptObj, rawInput) {
-      const norm = normalizeText(rawInput);
-      if (!norm) return null;
-
-      for (const ans of promptObj.answers) {
-        const candidates = [ans.name, ...(ans.aliases || [])].map(normalizeText);
-        if (candidates.includes(norm)) return ans;
-      }
-
-      let best = null;
-      let bestDist = Infinity;
-      for (const ans of promptObj.answers) {
-        const candidates = [ans.name, ...(ans.aliases || [])].map(normalizeText);
-        for (const c of candidates) {
-          const maxAllowed = c.length >= 7 ? 2 : 1;
-          const dist = levenshtein(norm, c);
-          if (dist <= maxAllowed && dist < bestDist) {
-            bestDist = dist;
-            best = ans;
-          }
-        }
-      }
-      return best;
-    }
-
-    function isLinellionAnswer(promptObj, match) {
-      if (!match) return false;
-      if (match.isLinellion || match.pct <= 0.5) return true;
-      const keys = promptObj.linellionKeys || [];
-      return keys.some(k => normalizeText(k) === normalizeText(match.name));
-    }
-
-    function calcPoints(match) {
-      if (!match) return 0;
-      return Math.max(50, Math.round((100 - match.pct) * 18));
-    }
-
-    function getTier(match, isLin) {
-      if (isLin) return { label: 'ONE IN LINELLION!', cls: 'bg-[#ffd700]/20 text-[#ffd700] border-[#ffd700]' };
-      if (match.pct <= 5) return { label: 'Ultra Rare', cls: 'bg-cyan-400/20 text-[#00f0ff] border-[#00f0ff]' };
-      if (match.pct <= 15) return { label: 'Rare', cls: 'bg-indigo-400/20 text-indigo-200 border-indigo-300/60' };
-      return { label: 'Common', cls: 'bg-white/10 text-indigo-100 border-white/25' };
-    }
-
-    /* =====================================================================
-       4. GAME STATE & UI
-       ===================================================================== */
-    const $ = id => document.getElementById(id);
+    const ROUND_COUNT = 7;
+    const ROUND_SECONDS = 20;
 
     const state = {
-      mode: 'round', // 'round' | 'all'
+      mode: 'round',
       deck: [],
       round: 0,
       score: 0,
       history: [],
-      linellions: 0,
-      hintsOn: false,
-      wrongAttempts: [],
-      locked: false,
+      timer: null,
       timeLeft: ROUND_SECONDS,
-      timerId: null
+      locked: false
     };
 
+    const normalize = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
     function showScreen(name) {
-      ['start', 'game', 'end'].forEach(s => {
-        $(`screen-${s}`).classList.toggle('hidden', s !== name);
-      });
-      $('header-score-pill').classList.toggle('hidden', name === 'start');
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      $('screen-' + name)?.classList.add('active');
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      SFX.click();
+      const roundBtn = $('mode-round-btn');
+      const allBtn = $('mode-all-btn');
+      const isRound = mode === 'round';
+      roundBtn?.classList.toggle('is-selected', isRound);
+      roundBtn?.classList.toggle('bg-white/15', isRound);
+      roundBtn?.classList.toggle('text-white', isRound);
+      roundBtn?.classList.toggle('text-slate-300', !isRound);
+      allBtn?.classList.toggle('is-selected', !isRound);
+      allBtn?.classList.toggle('bg-white/15', !isRound);
+      allBtn?.classList.toggle('text-white', !isRound);
+      allBtn?.classList.toggle('text-slate-300', isRound);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     }
 
     function stopTimer() {
-      if (state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
       }
     }
 
     function startTimer() {
       stopTimer();
       state.timeLeft = ROUND_SECONDS;
-      const el = $('timer-val');
-      const pill = $('timer-pill');
-      el.textContent = state.timeLeft;
-      pill.classList.remove('text-rose-300', 'border-rose-400/70');
-      pill.classList.add('text-[#00f0ff]', 'border-[#00f0ff]/40');
-
-      state.timerId = setInterval(() => {
-        if (state.locked) return;
+      const badge = $('timer-badge');
+      if (badge) badge.textContent = `${state.timeLeft}s`;
+      state.timer = setInterval(() => {
         state.timeLeft--;
-        el.textContent = Math.max(0, state.timeLeft);
-        if (state.timeLeft <= 5) {
-          pill.classList.remove('text-[#00f0ff]', 'border-[#00f0ff]/40');
-          pill.classList.add('text-rose-300', 'border-rose-400/70');
-        }
+        if (badge) badge.textContent = `${state.timeLeft}s`;
         if (state.timeLeft <= 0) {
           stopTimer();
-          revealResult(null, true, true);
+          revealResult(null, false, true);
         }
       }, 1000);
     }
 
-    function setMode(mode) {
-      SFX.click();
-      state.mode = mode === 'all' ? 'all' : 'round';
-      const rBtn = $('mode-round-btn');
-      const aBtn = $('mode-all-btn');
-      if (state.mode === 'round') {
-        rBtn.className = 'diamond-action-btn glass-card text-xs tracking-[0.16em] uppercase border border-[#00f0ff] text-[#00f0ff] font-bold transition';
-        aBtn.className = 'diamond-action-btn glass-card text-xs tracking-[0.16em] uppercase border border-white/15 text-indigo-200/75 hover:text-white transition';
-      } else {
-        aBtn.className = 'diamond-action-btn glass-card text-xs tracking-[0.16em] uppercase border border-[#ffd700] text-[#ffd700] font-bold transition';
-        rBtn.className = 'diamond-action-btn glass-card text-xs tracking-[0.16em] uppercase border border-white/15 text-indigo-200/75 hover:text-white transition';
+    function spawnConfetti() {
+      const colors = ['#00f0ff', '#ffd700', '#ff5fa2', '#2ef2b8', '#a78bfa'];
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3100);
       }
-    }
-
-    function buildDeck() {
-      const copy = [...PROMPTS];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return state.mode === 'all' ? copy : copy.slice(0, Math.min(ROUND_SIZE, copy.length));
     }
 
     function startGame() {
       SFX.click();
-      state.deck = buildDeck();
+      const shuffled = shuffle(PROMPTS);
+      state.deck = state.mode === 'round' ? shuffled.slice(0, ROUND_COUNT) : shuffled;
       state.round = 0;
       state.score = 0;
       state.history = [];
-      state.linellions = 0;
-      $('header-score-val').textContent = '0';
-      $('round-total').textContent = state.deck.length;
-      showScreen('game');
       loadRound();
     }
 
     function loadRound() {
       state.locked = false;
-      state.wrongAttempts = [];
-      const p = state.deck[state.round];
-
-      $('round-num').textContent = state.round + 1;
-      $('round-progress-bar').style.width = `${((state.round + 1) / state.deck.length) * 100}%`;
-      $('prompt-title').textContent = p.prompt;
-
-      $('input-phase').classList.remove('hidden');
-      $('reveal-phase').classList.add('hidden');
-      $('linellion-banner').classList.add('hidden');
-      $('input-feedback').textContent = '';
-      $('attempts-wrap').classList.add('hidden');
-      $('attempts-list').innerHTML = '';
-
-      const input = $('answer-input');
-      input.value = '';
-      input.focus();
-
-      $('next-round-btn').textContent = state.round === state.deck.length - 1 ? 'See Final Score →' : 'Next Round →';
+      const item = state.deck[state.round];
+      $('round-counter').textContent = `${state.round + 1}/${state.deck.length}`;
+      $('score-counter').textContent = state.score;
+      $('prompt-text').textContent = item.prompt;
+      $('answer-input').value = '';
+      $('feedback-msg').textContent = '';
+      showScreen('game');
+      setTimeout(() => $('answer-input')?.focus(), 50);
       startTimer();
-    }
-
-    function spawnConfetti() {
-      const colors = ['#ffd700', '#00f0ff', '#ffffff', '#ff9f1c'];
-      for (let i = 0; i < 42; i++) {
-        const el = document.createElement('div');
-        el.className = 'confetti-piece';
-        el.style.left = `${Math.random() * 100}vw`;
-        el.style.background = colors[i % colors.length];
-        el.style.setProperty('--dur', `${1.8 + Math.random() * 1.4}s`);
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 3400);
-      }
-    }
-
-    function renderDistribution(promptObj, userMatch, showLinellionOnly = false) {
-      const list = $('distribution-list');
-      list.innerHTML = '';
-
-      // Only show the player's submitted answer in the distribution panel.
-      if (!userMatch) {
-        const empty = document.createElement('div');
-        empty.className = 'diamond-panel px-8 py-3.5 text-xs text-indigo-200/75 text-center';
-        empty.textContent = 'No valid answer submitted.';
-        list.appendChild(empty);
-        return;
-      }
-
-      const isLin = isLinellionAnswer(promptObj, userMatch);
-      const row = document.createElement('div');
-      row.className = `diamond-panel px-6 py-3 border ${
-        isLin ? 'bg-[#ffd700]/15 border-[#ffd700]' : 'bg-[#00f0ff]/15 border-[#00f0ff]'
-      }`;
-      row.innerHTML = `
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <span class="font-bold text-white">
-            ${userMatch.name}
-            ${isLin ? '<span class="ml-1.5 text-[#ffd700]">★ One in Linellion</span>' : '<span class="ml-1.5 text-[#00f0ff]">(Your Pick)</span>'}
-          </span>
-          <span class="text-indigo-200/80">${userMatch.pct}%</span>
-        </div>
-        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div class="h-full rounded-full ${isLin ? 'bg-[#ffd700]' : 'bg-[#00f0ff]'}" style="width: ${Math.min(100, Math.max(4, userMatch.pct))}%"></div>
-        </div>
-      `;
-      list.appendChild(row);
-    }
-
-    function revealResult(match, gaveUp, timedOut = false) {
-      stopTimer();
-      state.locked = true;
-      const p = state.deck[state.round];
-
-      $('input-phase').classList.add('hidden');
-      $('reveal-phase').classList.remove('hidden');
-
-      const pts = gaveUp ? 0 : calcPoints(match);
-      const isLin = !gaveUp && isLinellionAnswer(p, match);
-
-      if (isLin) state.linellions++;
-      state.score += pts;
-      $('header-score-val').textContent = state.score.toLocaleString();
-
-      state.history.push({
-        prompt: p.prompt,
-        answer: gaveUp ? (timedOut ? "Time's Up" : 'Skipped') : match.name,
-        pct: gaveUp ? 100 : match.pct,
-        pts,
-        isLinellion: isLin
-      });
-
-      $('reveal-your-label').textContent = gaveUp ? (timedOut ? "Time's Up" : 'Round Skipped') : 'Your Answer';
-      $('reveal-answer-name').textContent = gaveUp ? '—' : match.name;
-      $('reveal-points').textContent = `+${pts.toLocaleString()}`;
-
-      const tier = gaveUp
-        ? { label: timedOut ? 'Timed Out' : 'Skipped', cls: 'bg-rose-500/15 text-rose-300 border-rose-400/40' }
-        : getTier(match, isLin);
-
-      const badge = $('reveal-tier-badge');
-      badge.textContent = tier.label;
-      badge.className = `inline-block mt-1.5 px-5 py-1.5 diamond-pill text-xs font-bold border ${tier.cls}`;
-
-      if (isLin) {
-        $('linellion-banner').classList.remove('hidden');
-        SFX.linellion();
-        spawnConfetti();
-      } else {
-        SFX.reveal();
-      }
-
-      renderDistribution(p, match, false);
     }
 
     function handleSubmit(e) {
       e.preventDefault();
       if (state.locked) return;
-      const input = $('answer-input');
-      const raw = input.value.trim();
-      if (!raw) return;
-
-      const p = state.deck[state.round];
-      const match = findMatch(p, raw);
-
-      if (!match) {
-        SFX.error();
-        input.classList.add('shake');
-        setTimeout(() => input.classList.remove('shake'), 420);
-        $('input-feedback').textContent = `"${raw}" isn't in this prompt's answer key.`;
-        state.wrongAttempts.push(raw);
-        $('attempts-wrap').classList.remove('hidden');
-        const chip = document.createElement('span');
-        chip.className = 'diamond-pill px-4 py-1 bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs';
-        chip.textContent = raw;
-        $('attempts-list').appendChild(chip);
+      const raw = $('answer-input').value.trim();
+      if (!raw) {
+        $('feedback-msg').textContent = 'Please type an answer or click Skip.';
         return;
       }
+      revealResult(raw, false, false);
+    }
 
-      revealResult(match, false, false);
+    function revealResult(rawAnswer, skipped, timedOut) {
+      state.locked = true;
+      stopTimer();
+      const item = state.deck[state.round];
+      const normInput = normalize(rawAnswer);
+
+      let matched = null;
+
+      if (!skipped && !timedOut && normInput) {
+        matched = item.answers.find(a => normalize(a) === normInput) || null;
+      }
+
+      let points = 0;
+      let rarityPct = null;
+      let isLinellion = false;
+      let tierLabel = 'None';
+      let tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-rose-500/20 text-rose-200';
+
+      if (matched) {
+        isLinellion = (item.linellionKeys || []).some(k => normalize(k) === normInput);
+        const answerIdx = item.answers.indexOf(matched);
+        const ratio = item.answers.length > 1 ? answerIdx / (item.answers.length - 1) : 0;
+
+        if (isLinellion) {
+          tierLabel = 'One in Linellion';
+          tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-[#ffd700]/25 text-[#ffd700]';
+          points = 900 + Math.floor(Math.random() * 200);
+          rarityPct = Number((1 + Math.random() * 3.5).toFixed(1));
+          SFX.linellion();
+          spawnConfetti();
+        } else if (ratio >= 0.72) {
+          tierLabel = 'Legendary';
+          tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-amber-400/25 text-amber-200';
+          points = 550 + Math.floor(Math.random() * 200);
+          rarityPct = Math.max(5, Math.round(6 + Math.random() * 9));
+          SFX.correct();
+        } else if (ratio >= 0.35) {
+          tierLabel = 'Rare';
+          tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-[#00f0ff]/20 text-[#00f0ff]';
+          points = 350 + Math.floor(Math.random() * 150);
+          rarityPct = Math.round(16 + Math.random() * 18);
+          SFX.correct();
+        } else {
+          tierLabel = 'Common';
+          tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-slate-300/25 text-slate-100';
+          points = 150 + Math.floor(Math.random() * 120);
+          rarityPct = Math.round(35 + Math.random() * 35);
+          SFX.correct();
+        }
+      } else {
+        SFX.miss();
+        tierLabel = skipped ? 'Skipped' : (timedOut ? 'Time Up' : 'Not on List');
+      }
+
+      const displayAnswer = matched || (rawAnswer ? rawAnswer : (skipped ? 'Skipped' : 'No Answer'));
+
+      state.score += points;
+      state.history.push({
+        round: state.round + 1,
+        question: item.prompt,
+        answer: displayAnswer,
+        points,
+        rarityPct,
+        isLinellion
+      });
+
+      $('reveal-question').innerHTML = `<strong>${item.prompt}</strong>`;
+      $('reveal-answer').textContent = displayAnswer;
+      $('reveal-badge').textContent = tierLabel;
+      $('reveal-badge').className = tierBadgeClass;
+      $('reveal-points').textContent = `+${points.toLocaleString()}`;
+      $('reveal-total').textContent = state.score.toLocaleString();
+
+      $('next-round-btn').textContent = state.round >= state.deck.length - 1 ? 'See Final Score →' : 'Next Round →';
+      showScreen('reveal');
     }
 
     function showEndScreen() {
-      stopTimer();
-      showScreen('end');
+      const linellionCount = state.history.filter(h => h.isLinellion).length;
+      const rarityEntries = state.history.filter(h => typeof h.rarityPct === 'number');
+      const avgRarity = rarityEntries.length
+        ? (rarityEntries.reduce((sum, h) => sum + h.rarityPct, 0) / rarityEntries.length).toFixed(1)
+        : '0';
+
       $('end-score').textContent = state.score.toLocaleString();
-      $('end-linellions').textContent = state.linellions;
+      $('end-linellion-count').textContent = String(linellionCount);
+      $('end-avg-rarity').textContent = `${avgRarity}%`;
 
-      const valid = state.history.filter(h => h.pct < 100);
-      const avg = valid.length ? (valid.reduce((s, h) => s + h.pct, 0) / valid.length).toFixed(1) : '—';
-      $('end-avg-rarity').textContent = avg === '—' ? avg : `${avg}%`;
-
-      const hist = $('end-history');
-      hist.innerHTML = '';
-      state.history.forEach((h, i) => {
-        const div = document.createElement('div');
-        div.className = 'diamond-panel bg-white/5 border border-white/10 px-6 py-3.5 flex items-center justify-between gap-3 text-xs';
-        div.innerHTML = `
-          <div>
-            <div class="text-indigo-200/65">Q${i + 1}: ${h.prompt}</div>
-            <div class="text-sm font-bold text-white mt-0.5">
-              ${h.answer}
-              ${h.isLinellion ? '<span class="ml-2 text-[#ffd700]">★ One in Linellion!</span>' : ''}
+      const breakdown = $('end-breakdown');
+      if (breakdown) {
+        breakdown.innerHTML = state.history.map(entry => {
+          const rarityText = typeof entry.rarityPct === 'number' ? `${entry.rarityPct}%` : '—';
+          return `
+            <div class="hex-row px-7 py-4 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm text-slate-300/85 truncate">
+                  Q${entry.round}: <strong>${entry.question}</strong>
+                </div>
+                <div class="text-base sm:text-lg font-bold text-white truncate">
+                  ${entry.answer}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base sm:text-lg font-bold gold-text">+${entry.points.toLocaleString()}</div>
+                <div class="text-xs sm:text-sm text-slate-300/80">${rarityText}</div>
+              </div>
             </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="font-bold text-[#ffd700]">+${h.pts.toLocaleString()}</div>
-            <div class="text-indigo-200/65">${h.pct === 100 ? '—' : `${h.pct}%`}</div>
-          </div>
-        `;
-        hist.appendChild(div);
-      });
-    }
+          `;
+        }).join('');
+      }
 
-    function syncSoundButton() {
-      const btn = $('sound-toggle-btn');
-      btn.textContent = soundEnabled ? 'On' : 'Off';
-      btn.className = soundEnabled
-        ? 'diamond-action-btn px-5 py-2 text-xs font-bold uppercase tracking-widest bg-[#00f0ff] text-[#090b24] transition'
-        : 'diamond-action-btn glass-card px-5 py-2 text-xs font-bold uppercase tracking-widest text-indigo-200/75 border border-white/15 transition';
+      showScreen('end');
     }
 
     /* =====================================================================
        5. EVENT LISTENERS
        ===================================================================== */
-    $('play-btn').addEventListener('click', startGame);
-    $('play-again-btn').addEventListener('click', startGame);
-    $('mode-round-btn').addEventListener('click', () => setMode('round'));
-    $('mode-all-btn').addEventListener('click', () => setMode('all'));
-    $('answer-form').addEventListener('submit', handleSubmit);
+    document.addEventListener('DOMContentLoaded', () => {
+      $('play-btn')?.addEventListener('click', startGame);
+      $('play-again-btn')?.addEventListener('click', startGame);
+      $('mode-round-btn')?.addEventListener('click', () => setMode('round'));
+      $('mode-all-btn')?.addEventListener('click', () => setMode('all'));
+      $('answer-form')?.addEventListener('submit', handleSubmit);
 
-    $('next-round-btn').addEventListener('click', () => {
-      SFX.click();
-      if (state.round >= state.deck.length - 1) showEndScreen();
-      else {
-        state.round++;
-        loadRound();
-      }
+      $('next-round-btn')?.addEventListener('click', () => {
+        SFX.click();
+        if (state.round >= state.deck.length - 1) showEndScreen();
+        else {
+          state.round++;
+          loadRound();
+        }
+      });
+
+      $('back-menu-btn')?.addEventListener('click', () => { stopTimer(); SFX.click(); showScreen('start'); });
+      $('game-menu-btn')?.addEventListener('click', () => { stopTimer(); SFX.click(); showScreen('start'); });
+      $('end-menu-btn')?.addEventListener('click', () => { SFX.click(); showScreen('start'); });
+
+      $('skip-prompt-btn')?.addEventListener('click', () => {
+        if (state.locked) return;
+        SFX.click();
+        revealResult(null, true, false);
+      });
+
+      $('open-credits-btn')?.addEventListener('click', () => { SFX.click(); $('credits-modal')?.classList.remove('hidden'); });
+      $('close-credits-btn')?.addEventListener('click', () => { SFX.click(); $('credits-modal')?.classList.add('hidden'); });
+      $('open-theme-btn')?.addEventListener('click', () => { SFX.click(); $('theme-modal')?.classList.remove('hidden'); });
+      $('close-theme-btn')?.addEventListener('click', () => { SFX.click(); $('theme-modal')?.classList.add('hidden'); });
+
+      document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SFX.click();
+          applyTheme(btn.getAttribute('data-theme-choice'));
+          $('theme-modal')?.classList.add('hidden');
+        });
+      });
+
+      applyTheme(currentTheme);
+      $('mode-round-btn')?.classList.add('is-selected');
     });
-
-    $('back-menu-btn').addEventListener('click', () => { stopTimer(); SFX.click(); showScreen('start'); });
-    $('game-menu-btn').addEventListener('click', () => { stopTimer(); SFX.click(); showScreen('start'); });
-    $('end-menu-btn').addEventListener('click', () => { SFX.click(); showScreen('start'); });
-
-    $('open-credits-btn').addEventListener('click', () => { SFX.click(); $('credits-modal').classList.remove('hidden'); });
-    $('close-credits-btn').addEventListener('click', () => { SFX.click(); $('credits-modal').classList.add('hidden'); });
-    $('open-settings-btn').addEventListener('click', () => { SFX.click(); syncSoundButton(); $('settings-modal').classList.remove('hidden'); });
-    $('close-settings-btn').addEventListener('click', () => { SFX.click(); $('settings-modal').classList.add('hidden'); });
-
-    $('sound-toggle-btn').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      localStorage.setItem(SOUND_KEY, String(soundEnabled));
-      syncSoundButton();
-      if (soundEnabled) SFX.click();
-    });
-
-    syncSoundButton();
 
     /* =====================================================================
        5B. PROGRAMMATIC FONT-FACE VERIFICATION
@@ -1501,9 +1136,7 @@
 
       const sources = [
         { weight: '400', src: "url('https://cdn.jsdelivr.net/gh/Gregwar/Image@master/demo/fonts/CaviarDreams.ttf') format('truetype')" },
-        { weight: '400', src: "url('https://raw.githubusercontent.com/nullgorithm/fonts/master/Caviar%20Dreams/CaviarDreams-webfont.woff') format('woff')" },
-        { weight: '400', src: "url('https://fonts.cdnfonts.com/s/14722/CaviarDreams.woff') format('woff')" },
-        { weight: '700', src: "url('https://cdn.jsdelivr.net/gh/xaronnn/XaronBanner@master/CaviarDreams_Bold.ttf') format('truetype')" }
+        { weight: '400', src: "url('https://fonts.cdnfonts.com/s/14722/CaviarDreams.woff') format('woff')" }
       ];
 
       let loadedRegular = false;
@@ -1513,9 +1146,7 @@
           const loaded = await face.load();
           document.fonts.add(loaded);
           if (s.weight === '400') loadedRegular = true;
-        } catch {
-          // Try next mirror
-        }
+        } catch {}
       }
 
       try {
