@@ -354,14 +354,11 @@
         Inspired by Krillion. Not affiliated with Cheetah Games.
       </p>
 
-      <!-- Mode selector -->
-      <div class="flex items-center gap-3 w-full max-w-xs mb-6">
-        <button id="mode-round-btn" type="button" class="diamond-btn flex-1 py-2.5 px-3 text-xs font-bold uppercase tracking-wider transition bg-white/15 text-white">
+      <!-- Round indicator -->
+      <div class="flex items-center justify-center w-full max-w-xs mb-6">
+        <div class="diamond-pill px-6 py-2.5 text-xs font-bold uppercase tracking-wider bg-white/15 text-white">
           7 Rounds
-        </button>
-        <button id="mode-all-btn" type="button" class="diamond-btn flex-1 py-2.5 px-3 text-xs font-bold uppercase tracking-wider transition text-slate-300 hover:text-white">
-          All Prompts
-        </button>
+        </div>
       </div>
 
       <button id="play-btn" type="button" class="btn-primary diamond-btn w-full max-w-xs py-4 text-sm font-extrabold uppercase tracking-[0.22em] mb-5">
@@ -719,7 +716,6 @@
     const ROUND_SECONDS = 20;
 
     const state = {
-      mode: 'round',
       deck: [],
       round: 0,
       score: 0,
@@ -734,22 +730,6 @@
     function showScreen(name) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       $('screen-' + name)?.classList.add('active');
-    }
-
-    function setMode(mode) {
-      state.mode = mode;
-      SFX.click();
-      const roundBtn = $('mode-round-btn');
-      const allBtn = $('mode-all-btn');
-      const isRound = mode === 'round';
-      roundBtn?.classList.toggle('is-selected', isRound);
-      roundBtn?.classList.toggle('bg-white/15', isRound);
-      roundBtn?.classList.toggle('text-white', isRound);
-      roundBtn?.classList.toggle('text-slate-300', !isRound);
-      allBtn?.classList.toggle('is-selected', !isRound);
-      allBtn?.classList.toggle('bg-white/15', !isRound);
-      allBtn?.classList.toggle('text-white', !isRound);
-      allBtn?.classList.toggle('text-slate-300', isRound);
     }
 
     function shuffle(arr) {
@@ -798,8 +778,7 @@
 
     function startGame() {
       SFX.click();
-      const shuffled = shuffle(PROMPTS);
-      state.deck = state.mode === 'round' ? shuffled.slice(0, ROUND_COUNT) : shuffled;
+      state.deck = shuffle(PROMPTS).slice(0, ROUND_COUNT);
       state.round = 0;
       state.score = 0;
       state.history = [];
@@ -950,8 +929,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       $('play-btn')?.addEventListener('click', startGame);
       $('play-again-btn')?.addEventListener('click', startGame);
-      $('mode-round-btn')?.addEventListener('click', () => setMode('round'));
-      $('mode-all-btn')?.addEventListener('click', () => setMode('all'));
       $('answer-form')?.addEventListener('submit', handleSubmit);
 
       $('next-round-btn')?.addEventListener('click', () => {
@@ -987,7 +964,6 @@
       });
 
       applyTheme(currentTheme);
-      $('mode-round-btn')?.classList.add('is-selected');
     });
 
     /* =====================================================================
