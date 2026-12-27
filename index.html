@@ -341,9 +341,7 @@
       <!-- Diamond emblem & title -->
       <div class="diamond-emblem mb-4" aria-hidden="true">
         <svg viewBox="0 0 120 120" class="w-full h-full">
-          <!-- Outer cyan diamond -->
           <polygon points="60,12 108,60 60,108 12,60" fill="rgba(0,240,255,0.12)" stroke="var(--accent)" stroke-width="4.5" stroke-linejoin="miter" />
-          <!-- Inner gold diamond -->
           <polygon points="60,36 84,60 60,84 36,60" fill="rgba(255,215,0,0.14)" stroke="var(--accent-2)" stroke-width="4.5" stroke-linejoin="miter" />
         </svg>
       </div>
@@ -365,7 +363,7 @@
         PLAY
       </button>
 
-      <!-- Secondary Actions (Theme replaces Settings) -->
+      <!-- Secondary Actions -->
       <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
         <button id="open-theme-btn" type="button" class="diamond-btn px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 transition">
           Theme
@@ -599,36 +597,292 @@
     };
 
     /* =====================================================================
-       3. PROMPTS DATABASE (User-provided questions & answer keys only)
+       3. PROMPTS DATABASE (Exact user-provided questions & answer keys)
        ===================================================================== */
     const PROMPTS = [
+      {
+        tag: 'LEVELS',
+        prompt: 'Name any available level.',
+        subtitle: 'Pick a rarer level for more points.',
+        linellionKeys: ['The Alley'],
+        answers: [
+          'The Spring', 'The Spring Lullaby', 'The Piano', 'The Time', 'The Ocean', 'The Ugly Duckling',
+          'The Savanna', 'The Halloween Puzzle', 'The Winter', 'Dream of Sky', 'The Journey',
+          'The Hip Hop Evolution', 'The Valentines', 'The West', 'The Alley', 'The Exodus', 'The Halloween',
+          'The Space', 'The Easter', 'The End - Theo5970', 'The Loong', 'The Earth', 'The Desert',
+          'The Plains', 'The Maze', 'The Storm', 'The Mountains', 'The War', 'The Taurus', 'The Video Game',
+          'The Football', 'The Christmas Party', 'The Basketball', 'The Autumn', 'The Mystery',
+          'The Wizard of Oz', 'The Amusement Park', 'The Crystal', 'The Christmas Eve',
+          'The Third Anniversary', "The Sailor's Tale", 'All About Us', 'The Romance',
+          'The Indian Journey', 'The Samurai', 'The Chaos', 'The Spring Festival',
+          'The Legend of Assassin', 'The Cathedral', 'The Chinese Garden', 'The Racing',
+          'The Storm (Blues Remix)', 'The Beach (Dance Remix)', 'Dream of Sky (Chamber Remix)',
+          'The Earth (Color Remix)', 'The Winter (House Remix)', 'The Plains (Reggae Remix)',
+          'The Cathedral (Rock Remix)'
+        ]
+      },
+      {
+        tag: 'LINE COLOR',
+        prompt: 'Name a level where the line does NOT change color.',
+        subtitle: 'Single-color line levels.',
+        linellionKeys: ['The Spring Lullaby'],
+        answers: [
+          'The Spring', 'The Spring Lullaby', 'The Piano', 'The Time', 'The Ocean', 'The Savanna',
+          'The Winter', 'Dream of Sky', 'The Hip Hop Evolution', 'The Valentines', 'The Exodus',
+          'The Halloween', 'The Easter', 'The End - Theo5970', 'The Loong', 'The Earth', 'The Plains',
+          'The Maze', 'The Storm', 'The Taurus', 'The Video Game', 'The Football', 'The Christmas Party',
+          'The Autumn', 'The Wizard of Oz', 'The Amusement Park', 'The Indian Journey', 'The Samurai',
+          'The Chaos', 'The Spring Festival', 'The Legend of Assassin', 'The Cathedral', 'The Racing',
+          'The Storm (Blues Remix)', 'Dream of Sky (Chamber Remix)', 'The Earth (Color Remix)',
+          'The Winter (House Remix)', 'The Plains (Reggae Remix)'
+        ]
+      },
+      {
+        tag: 'CUBE SPLIT',
+        prompt: 'Name any level where the line divides into a cube and falls/ascends during gameplay.',
+        subtitle: 'Cube split mechanics.',
+        linellionKeys: ['The Beach (Dance Remix)'],
+        answers: [
+          'The Piano', 'The Ocean', 'The Ugly Duckling', 'The Savanna', 'The Halloween Puzzle',
+          'The Valentines', 'The Halloween', 'The Space', 'The Easter', 'The End - Theo5970', 'The Loong',
+          'The Desert', 'The Maze', 'The Storm', 'The Mountains', 'The War', 'The Taurus', 'The Football',
+          'The Christmas Party', 'The Basketball', 'The Mystery', 'The Wizard of Oz', 'The Amusement Park',
+          'The Crystal', 'The Christmas Eve', 'The Third Anniversary', "The Sailor's Tale", 'All About Us',
+          'The Romance', 'The Indian Journey', 'The Samurai', 'The Chaos', 'The Spring Festival',
+          'The Legend of Assassin', 'The Cathedral', 'The Chinese Garden', 'The Racing',
+          'The Storm (Blues Remix)', 'The Beach (Dance Remix)', 'The Earth (Color Remix)',
+          'The Plains (Reggae Remix)', 'The Cathedral (Rock Remix)'
+        ]
+      },
+      {
+        tag: '2016',
+        prompt: 'Name a level released in 2016.',
+        subtitle: 'Launch era levels.',
+        linellionKeys: ['The Beginning'],
+        answers: ['The Winter', 'The Desert', 'The Storm', 'The Chaos', 'The Beginning']
+      },
+      {
+        tag: '2017',
+        prompt: 'Name a level released in 2017.',
+        subtitle: 'Second year releases.',
+        linellionKeys: ['The Maze'],
+        answers: [
+          'The Piano', 'The Autumn', 'The Plains', 'The Cathedral', 'The Earth', 'The Crystal',
+          'The Winter (House Remix)', 'The Mountains', 'The Chinese Garden', 'The Beach (Dance Remix)',
+          'The Plains (Reggae Remix)', "The Sailor's Tale", 'All About Us', 'The Halloween', 'The Time',
+          'The Maze', 'The Christmas Eve'
+        ]
+      },
+      {
+        tag: '2018',
+        prompt: 'Name a level released in 2018.',
+        subtitle: 'Third year releases.',
+        linellionKeys: ['The Alone - Alan Walker'],
+        answers: [
+          'The Savannah', 'The Valentines', 'The West', 'Faded - Alan Walker', 'The Spring',
+          'The Storm (Blues Remix)', 'Dream of Sky', 'The Hip Hop Evolution', 'The Football',
+          'Faded - Original', 'The Ugly Duckling', 'The Legend of Asassin', 'The Despacito',
+          'The Halloween Puzzle', 'The Alone - Alan Walker', 'The Racing', 'The Christmas Party',
+          'The Earth (Color Remix)'
+        ]
+      },
+      {
+        tag: '2019',
+        prompt: 'Name a level released in 2019.',
+        subtitle: 'Classic era finales.',
+        linellionKeys: ['The Indian Journey'],
+        answers: [
+          'The End - Theo5970', 'The Spring Festival', 'The Ocean', 'The Spring Lullaby', 'The Alley',
+          'Colorful Dream of Sky', 'The Cathedral (Rock Remix)', 'The Easter', 'The Taurus',
+          'The Exodus', 'The Basketball', 'The War', 'The Amusement Park', 'The Indian Journey',
+          'The Romance'
+        ]
+      },
+      {
+        tag: '2020',
+        prompt: 'Name a level released in 2020.',
+        subtitle: '2020 releases.',
+        linellionKeys: ['Faded - Easy Mode'],
+        answers: ['The Third Anniversary', 'The Video Game', 'The Samurai', 'Faded - Easy Mode']
+      },
+      {
+        tag: '2023',
+        prompt: 'Name a level released in 2023.',
+        subtitle: '2023 releases.',
+        linellionKeys: ['The Journey'],
+        answers: ['The Journey']
+      },
+      {
+        tag: '2024',
+        prompt: 'Name a level released in 2024.',
+        subtitle: '2024 releases.',
+        linellionKeys: ['The Space'],
+        answers: ['The Wizard Of Oz', 'The Space', 'The Loong', 'Dream of Sky (Chamber Remix)']
+      },
+      {
+        tag: '2026',
+        prompt: 'Name a level released in 2026.',
+        subtitle: '2026 releases.',
+        linellionKeys: ['The Mystery'],
+        answers: ['The Mystery']
+      },
+      {
+        tag: 'U-TURNS',
+        prompt: 'Name a level with U-Turns.',
+        subtitle: 'Levels featuring U-Turn sections.',
+        linellionKeys: ['All About Us'],
+        answers: ['All About Us', 'The Maze', 'The End', 'The Wizard of Oz']
+      },
+      {
+        tag: 'NOTES CHALLENGE',
+        prompt: 'Name a Notes Challenge reward.',
+        subtitle: 'Rewards from Notes Challenge.',
+        linellionKeys: ['Infinite cubes 10 minutes'],
+        answers: [
+          '20 Minutes free play', '30 Minutes free play', '40 minutes free play', '750 gems',
+          '1550 gems', '3150 gems', '30 hearts', '40 hearts', '50 hearts', '50 cubes', '60 cubes',
+          '70 cubes', 'Infinite cubes 10 minutes'
+        ]
+      },
+      {
+        tag: 'SETTINGS',
+        prompt: 'Name a setting.',
+        subtitle: 'Options in the settings menu.',
+        linellionKeys: ['My medals'],
+        answers: [
+          'Quality', 'language', 'my medals', 'gift exchange', 'delete data', 'restore',
+          'synchronization', 'about'
+        ]
+      },
+      {
+        tag: 'UNAVAILABLE',
+        prompt: 'Name an unavailable level.',
+        subtitle: 'Removed, beta, or unreleased levels.',
+        linellionKeys: ['The Morning'],
+        answers: [
+          'The Morning', 'The First', 'The West Beta', 'The Storm Remix Beta',
+          'Come & Get It - Selena Gomez', 'Faded Alan Walker', 'Faded Original', 'Alone',
+          'Despacito', 'Faded Easy Mode', 'Dream of Sky_color', 'The Zen Garden'
+        ]
+      },
+      {
+        tag: 'ARTISTS',
+        prompt: 'Name a level whose track consists of a musical artist.',
+        subtitle: 'Licensed artist tracks.',
+        linellionKeys: ['Come & Get It - Selena Gomez'],
+        answers: [
+          'The Faded - Alan Walker', 'The Faded Original', 'The Alone - Alan Walker',
+          'The Despacito', 'Come & Get It - Selena Gomez'
+        ]
+      },
+      {
+        tag: 'DESIGNERS',
+        prompt: 'Name any level designer.',
+        subtitle: 'Official or community designers.',
+        linellionKeys: ['V5DL'],
+        answers: [
+          'BoomBitGames', 'CheetahMobile', 'V5DL', 'Will-DL', 'FengYan', 'MaxIceFlame', 'Maek'
+        ]
+      },
+      {
+        tag: 'SOCIAL MEDIA',
+        prompt: 'Name any social media the official Dancing Line team is on.',
+        subtitle: 'Official channels.',
+        linellionKeys: ['Weibo'],
+        answers: ['TikTok', 'YouTube', 'BiliBili', 'Discord', 'Weibo']
+      },
+      {
+        tag: 'YOUTUBERS',
+        prompt: 'Name any YouTuber who has done Dancing Line content.',
+        subtitle: 'Creators who covered the game.',
+        linellionKeys: ['IShowSpeed'],
+        answers: [
+          'Benztar', 'Eggroll', 'FunnySausageTV', 'Tuan Nguyen', 'Shavibe', 'TechNewVideo',
+          'IShowSpeed', 'PewDiePie', 'Royal Mike', 'Real Nath', 'Phuong Nguyen'
+        ]
+      },
+      {
+        tag: 'BLUE LINE',
+        prompt: 'Name a level whose line is primarily blue.',
+        subtitle: 'Blue-dominant lines.',
+        linellionKeys: ['The End - Theo5970'],
+        answers: [
+          'Faded - Easy Mode', 'The Time', 'The Journey', 'The Winter', 'The Ocean',
+          'The Halloween Puzzle', 'The Alone - Alan Walker', 'The End - Theo5970', 'The Easter',
+          'The Earth (Color Remix)', 'The Faded - Alan Walker', 'The Romance', 'The War',
+          'The Cathedral', "The Sailor's Tale", 'The Space'
+        ]
+      },
+      {
+        tag: 'BLACK LINE',
+        prompt: 'Name a level whose line is primarily black.',
+        subtitle: 'Black-dominant line.',
+        linellionKeys: ['The Loong'],
+        answers: ['The Loong']
+      },
+      {
+        tag: 'RED LINE',
+        prompt: 'Name a level whose line is primarily red.',
+        subtitle: 'Red-dominant lines.',
+        linellionKeys: ['The Chaos'],
+        answers: [
+          'The Hip Hop Evolution', 'The Savannah', 'Dream of Sky', 'Dream of Sky (Chamber Remix)',
+          'Colorful Dream of Sky', 'The Valentines', 'The Exodus', 'The Desert', 'The Alley',
+          'The Maze', 'The Christmas Eve', 'The Christmas Party', 'The Winter (House Remix)',
+          'The Cathedral (Rock Remix)', 'The Chaos', 'The Legend of Assassin', 'The Spring Festival'
+        ]
+      },
+      {
+        tag: 'WHITE LINE',
+        prompt: 'Name a level whose line is primarily white.',
+        subtitle: 'White-dominant lines.',
+        linellionKeys: ['The Storm (Blues Remix)'],
+        answers: ['The Storm (Blues Remix)', 'The Halloween', 'The Storm', 'The Samurai']
+      },
       {
         tag: 'LANDMARKS',
         prompt: 'Name a level based on a real life landmark you can visit.',
         subtitle: 'Pick a rarer level for more points.',
         linellionKeys: ['The Spring Lullaby'],
-        answers: ['The Winter', 'The Desert', 'The Storm', 'The Autumn', 'The Plains', 'The Cathedral', 'The Earth', 'The Crystal', 'The Mountains', 'The Chinese Garden', 'The Beach (Dance Remix)', 'The Plains (Reggae Remix)', 'The Savannah', 'The West', 'The Spring', 'The Ocean', 'The Spring Lullaby', 'The Alley', 'The Amusement Park', 'The Indian Journey', 'The Samurai']
+        answers: [
+          'The Winter', 'The Desert', 'The Storm', 'The Autumn', 'The Plains', 'The Cathedral',
+          'The Earth', 'The Crystal', 'The Mountains', 'The Chinese Garden', 'The Beach (Dance Remix)',
+          'The Plains (Reggae Remix)', 'The Savannah', 'The West', 'The Spring', 'The Ocean',
+          'The Spring Lullaby', 'The Alley', 'The Amusement Park', 'The Indian Journey', 'The Samurai'
+        ]
       },
       {
         tag: 'LINE SKINS',
         prompt: 'Name any Line skin.',
         subtitle: 'Standard, seasonal, or event skins all count.',
         linellionKeys: ['Bomb Skeleton'],
-        answers: ['Normal', 'Headphones', 'Light', 'Chinese Brush', 'Arrow', 'Stalagmite', 'Mountains', 'Snowball', 'Paper', 'Chaos', 'Snake', 'Flying Nimbus', 'Zeus', 'Balloon', 'Jelly', 'Slither', 'Witch', 'Cheetah Teddy', 'Robot', 'Fireball', 'Dominoes', 'Module', 'Clown', 'Magic Cloak', 'Bomb Skeleton']
+        answers: [
+          'Normal', 'Headphones', 'Light', 'Chinese Brush', 'Arrow', 'Stalagmite', 'Mountains',
+          'Snowball', 'Paper', 'Chaos', 'Snake', 'Flying Nimbus', 'Zeus', 'Balloon', 'Jelly',
+          'Slither', 'Witch', 'Cheetah Teddy', 'Robot', 'Fireball', 'Dominoes', 'Module', 'Clown',
+          'Magic Cloak', 'Bomb Skeleton'
+        ]
       },
       {
         tag: 'CODENAMES',
         prompt: "Name any level's codename that does not match the actual name.",
         subtitle: 'Internal file/code names only.',
         linellionKeys: ['Heaven_color'],
-        answers: ['Heaven_color', 'Heaven', 'Tutorial', 'Park', 'PianoRemix', 'EpicCathedral', 'China', 'EarthDay', 'HalloweenRemix', 'Comegetit', 'Fantasy', 'LoveStory', 'Pirates', 'Africa', 'SpringAwake', 'Seasons']
+        answers: [
+          'Heaven_color', 'Heaven', 'Tutorial', 'Park', 'PianoRemix', 'EpicCathedral', 'China',
+          'EarthDay', 'HalloweenRemix', 'Comegetit', 'Fantasy', 'LoveStory', 'Pirates', 'Africa',
+          'SpringAwake', 'Seasons'
+        ]
       },
       {
         tag: 'EXCLUSIVES',
         prompt: 'Name any device/platform exclusive level or feature.',
         subtitle: 'iOS, Android, Arcade, or regional exclusives.',
         linellionKeys: ['The Secrets of the Night Clan'],
-        answers: ['The Mystery', 'The Secrets of the Night Clan', 'Missions', 'No Stamina', 'Search Levels', 'Multiplayer', 'Worldwide Ranking']
+        answers: [
+          'The Mystery', 'The Secrets of the Night Clan', 'Missions', 'No Stamina',
+          'Search Levels', 'Multiplayer', 'Worldwide Ranking'
+        ]
       },
       {
         tag: 'MEDALS',
@@ -642,7 +896,10 @@
         prompt: "Name any fan-made level built within the game's official code.",
         subtitle: 'Community levels built inside Dancing Line.',
         linellionKeys: ['The Lost Duckling'],
-        answers: ['The Ranch (Country Remix)', 'The Adventure', 'The Forgotten Haven', 'The Abyss', 'The Piano (Symphonic Remix)', 'The Late Autumn', 'The Lost Duckling', 'The Space']
+        answers: [
+          'The Ranch (Country Remix)', 'The Adventure', 'The Forgotten Haven', 'The Abyss',
+          'The Piano (Symphonic Remix)', 'The Late Autumn', 'The Lost Duckling', 'The Space'
+        ]
       },
       {
         tag: 'DEVELOPERS',
@@ -656,56 +913,32 @@
         prompt: 'Name any CheetahGames game besides Dancing Line.',
         subtitle: 'Any other title published by CheetahGames.',
         linellionKeys: ['BADLANDS'],
-        answers: ['Rolling Sky', 'BOMBARIKA', 'Dancing Ball', 'Arrow.io', 'Rolling Sky 2', 'TapTapFish', 'TapTapDash', 'Piano Tiles', 'Piano Tiles 2', 'PocketWorld 3D', 'BADLANDS', 'Trade Town', 'Cooking Adventure', 'Skidstorm', 'RollerCraft']
+        answers: [
+          'Rolling Sky', 'BOMBARIKA', 'Dancing Ball', 'Arrow.io', 'Rolling Sky 2', 'TapTapFish',
+          'TapTapDash', 'Piano Tiles', 'Piano Tiles 2', 'PocketWorld 3D', 'BADLANDS', 'Trade Town',
+          'Cooking Adventure', 'Skidstorm', 'RollerCraft'
+        ]
       },
       {
         tag: 'EDITIONS',
         prompt: 'Name any edition of Dancing Line, whether fan-made or official.',
         subtitle: 'Include "Dancing Line" in the title.',
         linellionKeys: ['Dancing Line Haru Port'],
-        answers: ['Dancing Line Community Edition', 'Dancing Line+', 'Dancing Line Haru Port', 'Dancing Line Port Legacy', 'Dancing Line taptap.cn', 'Dancing Line Steam Edition', 'Dancing Line We-Chat Edition']
+        answers: [
+          'Dancing Line Community Edition', 'Dancing Line+', 'Dancing Line Haru Port',
+          'Dancing Line Port Legacy', 'Dancing Line taptap.cn', 'Dancing Line Steam Edition',
+          'Dancing Line We-Chat Edition'
+        ]
       },
       {
         tag: 'CHINA',
         prompt: 'Name any level based on China.',
         subtitle: 'Five valid levels exist.',
         linellionKeys: ['The Secrets of The Night Clan'],
-        answers: ['The Chinese Garden', 'Zen Garden', 'The Spring Festival', 'The Loong', 'The Secrets of The Night Clan']
-      },
-      {
-        tag: '2016 LEVELS',
-        prompt: 'Name any Dancing Line level released in 2016.',
-        subtitle: 'Launch era levels.',
-        linellionKeys: ['The Chaos'],
-        answers: ['The Winter', 'The Piano', 'The Desert', 'The Storm', 'The Autumn', 'The Chaos']
-      },
-      {
-        tag: '2017 LEVELS',
-        prompt: 'Name any Dancing Line level released in 2017.',
-        subtitle: 'Second year releases.',
-        linellionKeys: ['The Earth'],
-        answers: ['The Cathedral', 'The Earth', 'The Crystal', 'The Mountains', 'The Chinese Garden', 'The Racing', 'The Legend of Forest']
-      },
-      {
-        tag: '2018 LEVELS',
-        prompt: 'Name any Dancing Line level released in 2018.',
-        subtitle: 'Third year releases.',
-        linellionKeys: ['The Western'],
-        answers: ['The Faded', 'The West', 'The Western', 'The Samurai', 'The Halloween', 'The Christmas', 'The Spirit']
-      },
-      {
-        tag: '2019 LEVELS',
-        prompt: 'Name any Dancing Line level released in 2019.',
-        subtitle: 'Classic era finales.',
-        linellionKeys: ['The Time'],
-        answers: ['The Spring Festival', 'The Time', 'The Golden Age', 'The Illusion', 'The Dream of Sky', 'The End']
-      },
-      {
-        tag: 'REMIXES',
-        prompt: 'Name any Remix level in Dancing Line.',
-        subtitle: 'Official remix variants.',
-        linellionKeys: ['The Beach (Dance Remix)'],
-        answers: ['The Piano (Remix)', 'The Beach (Dance Remix)', 'The Plains (Reggae Remix)', 'The Faded (Remix)', 'The Piano (Symphonic Remix)']
+        answers: [
+          'The Chinese Garden', 'Zen Garden', 'The Spring Festival', 'The Loong',
+          'The Secrets of The Night Clan'
+        ]
       }
     ];
 
@@ -806,6 +1039,18 @@
         $('feedback-msg').textContent = 'Please type an answer or click Skip.';
         return;
       }
+
+      const item = state.deck[state.round];
+      const normInput = normalize(raw);
+      const matched = item.answers.find(a => normalize(a) === normInput) || null;
+
+      if (!matched) {
+        SFX.miss();
+        $('feedback-msg').textContent = `"${raw}" isn't on the list — try again, skip, or wait for the timer.`;
+        $('answer-input').select();
+        return;
+      }
+
       revealResult(raw, false, false);
     }
 
