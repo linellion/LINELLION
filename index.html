@@ -54,6 +54,16 @@
       --panel-bg: rgba(26, 17, 66, 0.8);
     }
 
+    body[data-theme="desert"] {
+      --bg-deep: #1a1105;
+      --bg-mid: #2e1d08;
+      --accent: #facc15;
+      --accent-2: #ef4444;
+      --accent-glow: rgba(250, 204, 21, 0.35);
+      --gold-glow: rgba(239, 68, 68, 0.35);
+      --panel-bg: rgba(34, 28, 12, 0.82);
+    }
+
     * { box-sizing: border-box; }
 
     body {
@@ -268,6 +278,19 @@
     .theme-option-btn[data-theme-choice="violet"]:focus-visible::before {
       background: rgba(167, 139, 250, 0.85);
     }
+    .theme-option-btn[data-theme-choice="desert"].is-selected,
+    .theme-option-btn[data-theme-choice="desert"]:hover,
+    .theme-option-btn[data-theme-choice="desert"]:focus-visible {
+      background: rgba(250, 204, 21, 0.18) !important;
+    }
+    .theme-option-btn[data-theme-choice="desert"]::before {
+      background: rgba(34, 197, 94, 0.28);
+    }
+    .theme-option-btn[data-theme-choice="desert"].is-selected::before,
+    .theme-option-btn[data-theme-choice="desert"]:hover::before,
+    .theme-option-btn[data-theme-choice="desert"]:focus-visible::before {
+      background: rgba(250, 204, 21, 0.85);
+    }
     .diamond-btn:active {
       transform: translateY(1px);
     }
@@ -349,14 +372,14 @@
         LINELLION
       </h1>
       <p class="text-xs sm:text-sm text-slate-300/80 tracking-wide mb-7">
-        Inspired by Krillion. Not affiliated with Cheetah Games.
+        Inspired by Krillion &amp; based on Dancing Line. Not affiliated with Cheetah Games.
       </p>
 
-      <!-- Round indicator -->
+      <!-- Statistics button (replaces 7 Rounds pill) -->
       <div class="flex items-center justify-center w-full max-w-xs mb-6">
-        <div class="diamond-pill px-6 py-2.5 text-xs font-bold uppercase tracking-wider bg-white/15 text-white">
-          7 Rounds
-        </div>
+        <button id="open-stats-btn" type="button" class="diamond-btn px-7 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition">
+          Statistics
+        </button>
       </div>
 
       <button id="play-btn" type="button" class="btn-primary diamond-btn w-full max-w-xs py-4 text-sm font-extrabold uppercase tracking-[0.22em] mb-5">
@@ -519,6 +542,46 @@
           </div>
           <div class="font-bold text-sm">The Video Game</div>
         </button>
+        <button type="button" data-theme-choice="desert" class="theme-option-btn diamond-btn px-6 py-4 text-left transition sm:col-span-2">
+          <div class="flex gap-1.5 mb-2">
+            <span class="w-4 h-4 rounded-full bg-[#facc15]"></span>
+            <span class="w-4 h-4 rounded-full bg-[#22c55e]"></span>
+            <span class="w-4 h-4 rounded-full bg-[#ef4444]"></span>
+          </div>
+          <div class="font-bold text-sm">The Desert</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATISTICS MODAL -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel p-6 w-full max-w-md text-center">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold tracking-wider">Statistics</h3>
+        <button id="close-stats-btn" type="button" class="text-slate-300 hover:text-white text-xl leading-none px-2">×</button>
+      </div>
+      <div class="grid grid-cols-1 gap-3 text-left">
+        <div class="hex-row px-6 py-3 flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider text-slate-300">Questions Answered</span>
+          <span id="stat-answered" class="text-lg font-bold text-white">0</span>
+        </div>
+        <div class="hex-row px-6 py-3 flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider text-[#ffd700]">One in Linellion</span>
+          <span id="stat-linellion" class="text-lg font-bold text-[#ffd700]">0</span>
+        </div>
+        <div class="hex-row px-6 py-3 flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider text-amber-200">Legendary</span>
+          <span id="stat-legendary" class="text-lg font-bold text-amber-200">0</span>
+        </div>
+        <div class="hex-row px-6 py-3 flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider text-[#00f0ff]">Rare</span>
+          <span id="stat-rare" class="text-lg font-bold text-[#00f0ff]">0</span>
+        </div>
+        <div class="hex-row px-6 py-3 flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider text-slate-200">Common</span>
+          <span id="stat-common" class="text-lg font-bold text-slate-100">0</span>
+        </div>
       </div>
     </div>
   </div>
@@ -530,15 +593,15 @@
         <h3 class="text-lg font-bold tracking-wider">Credits</h3>
         <button id="close-credits-btn" type="button" class="text-slate-300 hover:text-white text-xl leading-none px-2">×</button>
       </div>
-      <p class="text-sm text-slate-200 mb-3">
+      <p class="text-sm text-slate-200 mb-4">
         Linellion is a fan-made Dancing Line rarity trivia game inspired by Krillion.
       </p>
-      <ul class="text-xs text-slate-300 space-y-1.5 text-left inline-block">
-        <li>• Concept &amp; UI Direction: Kli</li>
-        <li>• Typography: Caviar Dreams</li>
-        <li>• Audio: Synthesized Web Audio API</li>
-        <li>• Distributed by KHGames</li>
-      </ul>
+      <div class="text-xs text-slate-300 space-y-1.5">
+        <p>Concept &amp; UI Direction: Kli</p>
+        <p>Typography: Caviar Dreams</p>
+        <p>Audio: Synthesized Web Audio API</p>
+        <p>Distributed by KHGames</p>
+      </div>
     </div>
   </div>
 
@@ -550,6 +613,33 @@
        ===================================================================== */
     const THEME_KEY = 'linellion_theme';
     let currentTheme = localStorage.getItem(THEME_KEY) || 'classic';
+
+    const STATS_KEY = 'linellion_stats';
+    function loadStats() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
+        return {
+          answered: Number(parsed.answered) || 0,
+          linellion: Number(parsed.linellion) || 0,
+          legendary: Number(parsed.legendary) || 0,
+          rare: Number(parsed.rare) || 0,
+          common: Number(parsed.common) || 0
+        };
+      } catch {
+        return { answered: 0, linellion: 0, legendary: 0, rare: 0, common: 0 };
+      }
+    }
+    const stats = loadStats();
+    function saveStats() {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+    }
+    function renderStats() {
+      if ($('stat-answered')) $('stat-answered').textContent = stats.answered.toLocaleString();
+      if ($('stat-linellion')) $('stat-linellion').textContent = stats.linellion.toLocaleString();
+      if ($('stat-legendary')) $('stat-legendary').textContent = stats.legendary.toLocaleString();
+      if ($('stat-rare')) $('stat-rare').textContent = stats.rare.toLocaleString();
+      if ($('stat-common')) $('stat-common').textContent = stats.common.toLocaleString();
+    }
 
     function applyTheme(theme) {
       currentTheme = theme || 'classic';
@@ -1077,11 +1167,14 @@
         const answerIdx = item.answers.indexOf(matched);
         const ratio = item.answers.length > 1 ? answerIdx / (item.answers.length - 1) : 0;
 
+        stats.answered += 1;
+
         if (isLinellion) {
           tierLabel = 'One in Linellion';
           tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-[#ffd700]/25 text-[#ffd700]';
           points = 900 + Math.floor(Math.random() * 200);
           rarityPct = Number((1 + Math.random() * 3.5).toFixed(1));
+          stats.linellion += 1;
           SFX.linellion();
           spawnConfetti();
         } else if (ratio >= 0.72) {
@@ -1089,20 +1182,24 @@
           tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-amber-400/25 text-amber-200';
           points = 550 + Math.floor(Math.random() * 200);
           rarityPct = Math.max(5, Math.round(6 + Math.random() * 9));
+          stats.legendary += 1;
           SFX.correct();
         } else if (ratio >= 0.35) {
           tierLabel = 'Rare';
           tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-[#00f0ff]/20 text-[#00f0ff]';
           points = 350 + Math.floor(Math.random() * 150);
           rarityPct = Math.round(16 + Math.random() * 18);
+          stats.rare += 1;
           SFX.correct();
         } else {
           tierLabel = 'Common';
           tierBadgeClass = 'rarity-chip px-6 py-1.5 text-sm sm:text-base font-bold bg-slate-300/25 text-slate-100';
           points = 150 + Math.floor(Math.random() * 120);
           rarityPct = Math.round(35 + Math.random() * 35);
+          stats.common += 1;
           SFX.correct();
         }
+        saveStats();
       } else {
         SFX.miss();
         tierLabel = skipped ? 'Skipped' : (timedOut ? 'Time Up' : 'Not on List');
@@ -1199,6 +1296,8 @@
       $('close-credits-btn')?.addEventListener('click', () => { SFX.click(); $('credits-modal')?.classList.add('hidden'); });
       $('open-theme-btn')?.addEventListener('click', () => { SFX.click(); $('theme-modal')?.classList.remove('hidden'); });
       $('close-theme-btn')?.addEventListener('click', () => { SFX.click(); $('theme-modal')?.classList.add('hidden'); });
+      $('open-stats-btn')?.addEventListener('click', () => { SFX.click(); renderStats(); $('stats-modal')?.classList.remove('hidden'); });
+      $('close-stats-btn')?.addEventListener('click', () => { SFX.click(); $('stats-modal')?.classList.add('hidden'); });
 
       document.querySelectorAll('.theme-option-btn').forEach(btn => {
         btn.addEventListener('click', () => {
