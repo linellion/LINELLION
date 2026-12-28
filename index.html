@@ -55,13 +55,23 @@
     }
 
     body[data-theme="desert"] {
-      --bg-deep: #1a1105;
-      --bg-mid: #2e1d08;
+      --bg-deep: #241904;
+      --bg-mid: #473209;
       --accent: #facc15;
       --accent-2: #ef4444;
       --accent-glow: rgba(250, 204, 21, 0.35);
       --gold-glow: rgba(239, 68, 68, 0.35);
-      --panel-bg: rgba(34, 28, 12, 0.82);
+      --panel-bg: rgba(42, 32, 10, 0.84);
+    }
+
+    body[data-theme="loong"] {
+      --bg-deep: #323232;
+      --bg-mid: #5a5a5a;
+      --accent: #ffffff;
+      --accent-2: #a3a3a3;
+      --accent-glow: rgba(255, 255, 255, 0.32);
+      --gold-glow: rgba(212, 212, 212, 0.28);
+      --panel-bg: rgba(24, 24, 24, 0.88);
     }
 
     * { box-sizing: border-box; }
@@ -103,6 +113,16 @@
       12% { opacity: var(--max-opacity); }
       85% { opacity: var(--max-opacity); }
       100% { transform: translateY(-120vh) rotate(var(--rot)); opacity: 0; }
+    }
+
+    body[data-theme="loong"] .bg-square {
+      border-color: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    body[data-theme="desert"] .bg-square {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.09);
     }
 
     .glass-panel {
@@ -291,6 +311,22 @@
     .theme-option-btn[data-theme-choice="desert"]:focus-visible::before {
       background: rgba(250, 204, 21, 0.85);
     }
+    .theme-option-btn[data-theme-choice="loong"].is-selected,
+    .theme-option-btn[data-theme-choice="loong"]:hover,
+    .theme-option-btn[data-theme-choice="loong"]:focus-visible {
+      background: rgba(255, 255, 255, 0.16) !important;
+    }
+    .theme-option-btn[data-theme-choice="loong"]::before {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .theme-option-btn[data-theme-choice="loong"].is-selected::before,
+    .theme-option-btn[data-theme-choice="loong"]:hover::before,
+    .theme-option-btn[data-theme-choice="loong"]:focus-visible::before {
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .theme-option-btn[data-theme-choice="loong"].is-selected::after {
+      background: rgba(12, 12, 12, 0.86);
+    }
     .diamond-btn:active {
       transform: translateY(1px);
     }
@@ -356,6 +392,11 @@
   <!-- Background floating squares -->
   <div id="squares-bg" class="squares-bg"></div>
 
+  <!-- Version badge -->
+  <div class="fixed top-4 right-4 z-40 text-xs font-bold tracking-widest text-slate-300/70 select-none pointer-events-none">
+    v1.3
+  </div>
+
   <!-- Main Container -->
   <div class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6">
 
@@ -374,11 +415,13 @@
       <p class="text-xs sm:text-sm text-slate-300/80 tracking-wide mb-7">
         Inspired by Krillion &amp; based on Dancing Line. Not affiliated with Cheetah Games.
       </p>
-
-      <!-- Statistics button (replaces 7 Rounds pill) -->
-      <div class="flex items-center justify-center w-full max-w-xs mb-6">
+      <!-- Statistics & Tutorial buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-md mb-6">
         <button id="open-stats-btn" type="button" class="diamond-btn px-7 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition">
           Statistics
+        </button>
+        <button id="open-tutorial-btn" type="button" class="diamond-btn px-7 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition">
+          Tutorial
         </button>
       </div>
 
@@ -542,13 +585,20 @@
           </div>
           <div class="font-bold text-sm">The Video Game</div>
         </button>
-        <button type="button" data-theme-choice="desert" class="theme-option-btn diamond-btn px-6 py-4 text-left transition sm:col-span-2">
+        <button type="button" data-theme-choice="desert" class="theme-option-btn diamond-btn px-6 py-4 text-left transition">
           <div class="flex gap-1.5 mb-2">
             <span class="w-4 h-4 rounded-full bg-[#facc15]"></span>
             <span class="w-4 h-4 rounded-full bg-[#22c55e]"></span>
             <span class="w-4 h-4 rounded-full bg-[#ef4444]"></span>
           </div>
           <div class="font-bold text-sm">The Desert</div>
+        </button>
+        <button type="button" data-theme-choice="loong" class="theme-option-btn diamond-btn px-6 py-4 text-left transition">
+          <div class="flex gap-1.5 mb-2">
+            <span class="w-4 h-4 rounded-full bg-black border border-white/40"></span>
+            <span class="w-4 h-4 rounded-full bg-white"></span>
+          </div>
+          <div class="font-bold text-sm">The Loong</div>
         </button>
       </div>
     </div>
@@ -582,6 +632,34 @@
           <span class="text-xs uppercase tracking-wider text-slate-200">Common</span>
           <span id="stat-common" class="text-lg font-bold text-slate-100">0</span>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL MODAL -->
+  <div id="tutorial-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel p-6 w-full max-w-lg text-left">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold tracking-wider">Tutorial</h3>
+        <button id="close-tutorial-btn" type="button" class="text-slate-300 hover:text-white text-xl leading-none px-2">×</button>
+      </div>
+      <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+        This tutorial guides you on how to play LINELLION, also ensuring you follow all the rules:
+      </p>
+      <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
+        <p>
+          1. Type all answers based on how the game's content appears in game. The only exception is the content written in ALL CAPS.<br />
+          <span class="text-sky-300 font-bold">For example:</span> <span class="text-rose-400 font-bold">the faded</span> &gt; <span class="text-emerald-400 font-bold">The Faded - Alan Walker</span>
+        </p>
+        <p>
+          2. Follow the timer and submit your answers in time.
+        </p>
+        <p>
+          3. Try not to share any One in Linellion reveals on your end if you plan to share your score or progress anywhere.
+        </p>
+        <p>
+          4. The game follows no daily prompts system, so the prompts will remain the same ready to entertain you whenever. Just click PLAY and have fun.
+        </p>
       </div>
     </div>
   </div>
@@ -769,9 +847,9 @@
         subtitle: 'Third year releases.',
         linellionKeys: ['The Alone - Alan Walker'],
         answers: [
-          'The Savannah', 'The Valentines', 'The West', 'Faded - Alan Walker', 'The Spring',
+          'The Savanna', 'The Valentines', 'The West', 'Faded - Alan Walker', 'The Spring',
           'The Storm (Blues Remix)', 'Dream of Sky', 'The Hip Hop Evolution', 'The Football',
-          'Faded - Original', 'The Ugly Duckling', 'The Legend of Asassin', 'The Despacito',
+          'Faded - Original', 'The Ugly Duckling', 'The Legend of Assassin', 'The Despacito',
           'The Halloween Puzzle', 'The Alone - Alan Walker', 'The Racing', 'The Christmas Party',
           'The Earth (Color Remix)'
         ]
@@ -838,10 +916,10 @@
         tag: 'SETTINGS',
         prompt: 'Name a setting.',
         subtitle: 'Options in the settings menu.',
-        linellionKeys: ['My medals'],
+        linellionKeys: ['My Medals'],
         answers: [
-          'Quality', 'language', 'my medals', 'gift exchange', 'delete data', 'restore',
-          'synchronization', 'about'
+          'Quality', 'Language', 'My Medals', 'Gift Exchange', 'Delete Data', 'Restore',
+          'Synchronisation', 'About'
         ]
       },
       {
@@ -862,7 +940,7 @@
         linellionKeys: ['Come & Get It - Selena Gomez'],
         answers: [
           'The Faded - Alan Walker', 'The Faded Original', 'The Alone - Alan Walker',
-          'The Despacito', 'Come & Get It - Selena Gomez'
+          'The Despacito', 'Come & Get It - Selena Gomez', 'The Valentines', 'All About Us'
         ]
       },
       {
@@ -879,7 +957,7 @@
         prompt: 'Name any social media the official Dancing Line team is on.',
         subtitle: 'Official channels.',
         linellionKeys: ['Weibo'],
-        answers: ['TikTok', 'YouTube', 'BiliBili', 'Discord', 'Weibo']
+        answers: ['TikTok', 'YouTube', 'BiliBili', 'Discord', 'Weibo', 'FaceBook']
       },
       {
         tag: 'YOUTUBERS',
@@ -916,7 +994,7 @@
         subtitle: 'Red-dominant lines.',
         linellionKeys: ['The Chaos'],
         answers: [
-          'The Hip Hop Evolution', 'The Savannah', 'Dream of Sky', 'Dream of Sky (Chamber Remix)',
+          'The Hip Hop Evolution', 'The Savanna', 'Dream of Sky', 'Dream of Sky (Chamber Remix)',
           'Colorful Dream of Sky', 'The Valentines', 'The Exodus', 'The Desert', 'The Alley',
           'The Maze', 'The Christmas Eve', 'The Christmas Party', 'The Winter (House Remix)',
           'The Cathedral (Rock Remix)', 'The Chaos', 'The Legend of Assassin', 'The Spring Festival'
@@ -996,7 +1074,7 @@
         prompt: 'Name anyone currently working at BoomBitGames, the former designers of Dancing Line.',
         subtitle: 'First and last name.',
         linellionKeys: ['Marta Olejarz'],
-        answers: ['Marcin Olejarz', 'Marta Olejarz', 'Hannibal Soares', 'Marek Pertkiewicz']
+        answers: ['Marcin Olejarz', 'Grzegorz Regliński', 'Hannibal Soares', 'Marek Pertkiewicz', 'Marta Olejarz']
       },
       {
         tag: 'CHEETAH GAMES',
@@ -1029,6 +1107,33 @@
           'The Chinese Garden', 'Zen Garden', 'The Spring Festival', 'The Loong',
           'The Secrets of The Night Clan'
         ]
+      },
+      {
+        tag: 'DANCING LINE+',
+        prompt: "Name any recently added level in the port 'Dancing Line+'.",
+        subtitle: 'Recent port additions.',
+        linellionKeys: ['The West Beta'],
+        answers: [
+          'The Beginning', 'The Winter (Pre-Alpha)', 'The Desert (Original)',
+          'The Desert (Pre-Alpha)', 'The Storm (Pre-Alpha)', 'The Storm (Blues Remix) Beta',
+          'The West Beta', 'The Plains Beta', 'Come & Get It - Selena Gomez', 'Zen Garden',
+          'The Mystery', 'The Piano (Symphonic Remix)', 'The Abyss', 'The Lost Duckling',
+          'The Late Autumn'
+        ]
+      },
+      {
+        tag: 'MISSING ON MOBILE',
+        prompt: 'Name things on the mobile version of Dancing Line that are currently missing, on both iOS and Android.',
+        subtitle: 'Missing mobile features or levels.',
+        linellionKeys: ['iPhone Duo Optimization'],
+        answers: ['The Mystery', 'Missions', 'Ranking', 'Account System', 'iPhone Duo Optimization']
+      },
+      {
+        tag: 'TEAMS',
+        prompt: 'Name any team within CheetahGames who has worked on Dancing Line.',
+        subtitle: 'Development teams.',
+        linellionKeys: ['Dancing Line We-Chat Team'],
+        answers: ['BoomBitGames', 'CMPLAY', 'Minimax', 'Somnartis', 'Dancing Line We-Chat Team']
       }
     ];
 
@@ -1298,6 +1403,8 @@
       $('close-theme-btn')?.addEventListener('click', () => { SFX.click(); $('theme-modal')?.classList.add('hidden'); });
       $('open-stats-btn')?.addEventListener('click', () => { SFX.click(); renderStats(); $('stats-modal')?.classList.remove('hidden'); });
       $('close-stats-btn')?.addEventListener('click', () => { SFX.click(); $('stats-modal')?.classList.add('hidden'); });
+      $('open-tutorial-btn')?.addEventListener('click', () => { SFX.click(); $('tutorial-modal')?.classList.remove('hidden'); });
+      $('close-tutorial-btn')?.addEventListener('click', () => { SFX.click(); $('tutorial-modal')?.classList.add('hidden'); });
 
       document.querySelectorAll('.theme-option-btn').forEach(btn => {
         btn.addEventListener('click', () => {
