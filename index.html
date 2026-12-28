@@ -394,7 +394,7 @@
 
   <!-- Version badge -->
   <div class="fixed top-4 right-4 z-40 text-xs font-bold tracking-widest text-slate-300/70 select-none pointer-events-none">
-    v1.3
+    v1.3.1
   </div>
 
   <!-- Main Container -->
@@ -874,25 +874,11 @@
         answers: ['The Third Anniversary', 'The Video Game', 'The Samurai', 'Faded - Easy Mode']
       },
       {
-        tag: '2023',
-        prompt: 'Name a level released in 2023.',
-        subtitle: '2023 releases.',
-        linellionKeys: ['The Journey'],
-        answers: ['The Journey']
-      },
-      {
         tag: '2024',
         prompt: 'Name a level released in 2024.',
         subtitle: '2024 releases.',
         linellionKeys: ['The Space'],
         answers: ['The Wizard Of Oz', 'The Space', 'The Loong', 'Dream of Sky (Chamber Remix)']
-      },
-      {
-        tag: '2026',
-        prompt: 'Name a level released in 2026.',
-        subtitle: '2026 releases.',
-        linellionKeys: ['The Mystery'],
-        answers: ['The Mystery']
       },
       {
         tag: 'U-TURNS',
@@ -980,13 +966,6 @@
           'The Earth (Color Remix)', 'The Faded - Alan Walker', 'The Romance', 'The War',
           'The Cathedral', "The Sailor's Tale", 'The Space'
         ]
-      },
-      {
-        tag: 'BLACK LINE',
-        prompt: 'Name a level whose line is primarily black.',
-        subtitle: 'Black-dominant line.',
-        linellionKeys: ['The Loong'],
-        answers: ['The Loong']
       },
       {
         tag: 'RED LINE',
@@ -1134,6 +1113,43 @@
         subtitle: 'Development teams.',
         linellionKeys: ['Dancing Line We-Chat Team'],
         answers: ['BoomBitGames', 'CMPLAY', 'Minimax', 'Somnartis', 'Dancing Line We-Chat Team']
+      },
+      {
+        tag: 'ACCOMPANYING LINES',
+        prompt: 'Name a level that has accompanying lines.',
+        subtitle: 'Levels with secondary/accompanying lines.',
+        linellionKeys: ['Dream of sky_color'],
+        answers: [
+          'The Football', 'Dream of Sky', 'Dream of Sky (Chamber Remix)', 'Dream of sky_color',
+          'The Crystal', 'The Wizard of Oz', 'The Amusement Park', 'The Romance'
+        ]
+      },
+      {
+        tag: 'VOCALS',
+        prompt: 'Name a level that includes vocal lyrics (not visual) and/or ordinary ad-lib vocals.',
+        subtitle: 'Lyrics or ad-lib vocals.',
+        linellionKeys: ['The Chaos'],
+        answers: ['All About Us', 'Alone', 'The Valentines', 'The Cathedral', 'The Chaos']
+      },
+      {
+        tag: 'ORANGE LINE',
+        prompt: 'Name a level whose line is primarily orange.',
+        subtitle: 'Orange-dominant lines.',
+        linellionKeys: ['The Ocean (Old)'],
+        answers: [
+          'The Spring Lullaby', 'The Spring', 'The Piano', 'The Amusement Park',
+          'The Beginning', 'The Racing', 'The Basketball', 'The Ocean (Old)'
+        ]
+      },
+      {
+        tag: 'ROLLING SKY',
+        prompt: 'Name a level whose name is shared with a Rolling Sky level.',
+        subtitle: 'Shared titles with Rolling Sky.',
+        linellionKeys: ['The Amusement Park'],
+        answers: [
+          'The Winter', 'The Faded - Alan Walker', 'The Halloween', 'The Spring Festival',
+          'The Amusement Park', 'The Wizard of Oz'
+        ]
       }
     ];
 
@@ -1154,6 +1170,32 @@
     };
 
     const normalize = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    // Optional server-side verification hook (keeps answers out of client bundles when hosted)
+    const ENDPOINT_CONFIG = {
+      verifyUrl: '', // e.g. 'https://your-worker.example.com/api/verify'
+      timeoutMs: 3500
+    };
+
+    async function verifyAnswerWithEndpoint(promptIndex, rawAnswer) {
+      if (!ENDPOINT_CONFIG.verifyUrl) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ENDPOINT_CONFIG.timeoutMs);
+      try {
+        const res = await fetch(ENDPOINT_CONFIG.verifyUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promptIndex, answer: rawAnswer }),
+          signal: controller.signal
+        });
+        if (!res.ok) return null;
+        return await res.json(); // Expected: { valid, matched, isLinellion, tierLabel, points, rarityPct }
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     function showScreen(name) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
